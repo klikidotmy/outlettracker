@@ -1352,16 +1352,19 @@ function renderHQ(key, live){
     h += `<div class="mnote">Nombor hari ini ikut laporan yang dah dihantar ke sheet. Leads & walk-in tak termasuk Others.</div></div>`;
   }
 
-  // ---- jumlah company (outlet sahaja, ikut target) ----
-  const outs = stats.filter(s=>!s.def.kinds);
+  // ---- jumlah company: total leads = outlet + Customer Service. Target & pace ikut outlet sahaja (CS tiada target). ----
+  const outs = stats.filter(s=>!s.def.kinds), css = stats.filter(s=>s.def.kinds);
   const pace = outs.length ? outs[0].pace : 1;
-  h += `<h2>Bulan ${BLN3[m-1]} ${String(y).slice(2)}</h2><div class="mcard hq-tot"><div class="hd"><div class="ttl">Jumlah semua outlet</div></div><div class="hq-kpi">`;
+  h += `<h2>Bulan ${BLN3[m-1]} ${String(y).slice(2)}</h2><div class="mcard hq-tot"><div class="hd"><div class="ttl">Jumlah semua</div></div><div class="hq-kpi">`;
   ["lead","walkin"].forEach(k=>{
     const a = outs.reduce((s,x)=>s+x.k[k].a,0), tl = outs.map(x=>x.k[k].t), t = tl.every(v=>v!=null) ? tl.reduce((s,v)=>s+v,0) : null;
-    h += `<div><div class="k">${KIND[k].label}</div><div class="a">${fmtN(a)} <small>${t!=null ? "/ "+fmtN(t)+" · "+Math.round(a/t*100)+"%" : ""}</small></div>`+
-      (t ? `<div class="bar"><i style="width:${Math.min(100,a/t*100)}%"></i>${isCur?`<span class="pace" style="left:${pace*100}%"></span>`:""}</div>` : "")+`</div>`;
+    const cs = css.reduce((s,x)=>s+(x.k[k] ? x.k[k].a : 0),0), withCs = k==="lead" && css.length;
+    const pct = t ? " · "+Math.round(a/t*100)+"%" : "";
+    h += `<div><div class="k">${KIND[k].label}</div><div class="a">${fmtN(a+(withCs?cs:0))} <small>${!withCs && t!=null ? "/ "+fmtN(t)+pct : ""}</small></div>`+
+      (t ? `<div class="bar"><i style="width:${Math.min(100,a/t*100)}%"></i>${isCur?`<span class="pace" style="left:${pace*100}%"></span>`:""}</div>` : "")+
+      (withCs ? `<div class="mnote" style="margin-top:6px"><span style="white-space:nowrap">Outlet ${fmtN(a)}${t!=null?" / "+fmtN(t)+pct:""}</span><br>Customer Service ${fmtN(cs)}</div>` : "")+`</div>`;
   });
-  h += `</div><div class="mnote">Phone + Repair + CC, ikut target company. Customer Service dikira berasingan.</div></div>`;
+  h += `</div><div class="mnote">Total leads termasuk Customer Service. Target dan bar ikut outlet sahaja (Phone + Repair + CC), sebab CS tiada target.</div></div>`;
 
   // ---- kad setiap outlet ----
   stats.forEach(s=>{
