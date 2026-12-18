@@ -28,6 +28,7 @@
     --good:#0E9F57; --good-bg:#E6F6EE; --warn:#B26A00; --warn-bg:#FFF3DD; --bad:#E0393E; --bad-bg:#FDECEC;
     --c-phone:#1565FF; --c-phone-bg:#E8F0FF; --c-repair:#C77700; --c-repair-bg:#FFF3DD;
     --c-cc:#0E9F57; --c-cc-bg:#E6F6EE; --c-others:#7C4DDB; --c-others-bg:#F1EAFD;
+    --c-online:#0891B2; --c-online-bg:#E0F5FA; --c-buyback:#D6336C; --c-buyback-bg:#FDE8EF;
     --shadow:0 1px 2px rgba(11,21,48,.04),0 6px 20px -8px rgba(11,21,48,.10);
     --shadow-lg:0 2px 4px rgba(11,21,48,.04),0 18px 40px -16px rgba(11,21,48,.22);
     --radius:16px; --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
@@ -40,6 +41,7 @@
       --good:#45C987; --good-bg:#11301F; --warn:#F2B14C; --warn-bg:#352710; --bad:#F2696D; --bad-bg:#3A1A1C;
       --c-phone:#6EA0FF; --c-phone-bg:#16264A; --c-repair:#F2B14C; --c-repair-bg:#352710;
       --c-cc:#45C987; --c-cc-bg:#11301F; --c-others:#B39AF5; --c-others-bg:#251D42;
+      --c-online:#4FC6E0; --c-online-bg:#0E2C36; --c-buyback:#F27BA3; --c-buyback-bg:#3A1825;
       --shadow:0 1px 2px rgba(0,0,0,.3); --shadow-lg:0 10px 30px rgba(0,0,0,.4);
       --navy:#070F26; --navy-2:#0B1F5C;
     }
@@ -125,6 +127,8 @@
   .c-repair .ic{background:var(--c-repair-bg); color:var(--c-repair);}
   .c-cc .ic{background:var(--c-cc-bg); color:var(--c-cc);}
   .c-others .ic{background:var(--c-others-bg); color:var(--c-others);}
+  .c-online .ic{background:var(--c-online-bg); color:var(--c-online);}
+  .c-buyback .ic{background:var(--c-buyback-bg); color:var(--c-buyback);}
 
   /* ---------- buttons ---------- */
   .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; border:1px solid var(--line); background:var(--surface); color:var(--text);
@@ -236,6 +240,29 @@
   .srow .why{margin:6px 0 0 32px; font-size:12px; color:var(--text-2);}
   .slock{text-align:center; padding:28px 16px;}
   .slock .btn{margin-top:14px;}
+
+  /* ---------- HQ ---------- */
+  #hqArea{display:none;}
+  .hq-today .hrow{display:flex; align-items:center; gap:10px; padding:11px 0; border-top:1px solid var(--line); cursor:pointer;}
+  .hq-today .hrow:first-of-type{border-top:0;}
+  .hrow .n{flex:1; min-width:0; font-size:14px; font-weight:600;}
+  .hrow .n small{display:block; font-size:11.5px; font-weight:500; color:var(--muted); margin-top:1px;}
+  .hrow .v{text-align:right; font-size:12px; color:var(--muted); white-space:nowrap; line-height:1.35;}
+  .hrow .v b{font-size:15px; color:var(--text); font-weight:800;}
+  .hdot{width:10px; height:10px; border-radius:50%; flex:none; background:var(--muted);}
+  .hdot.good{background:var(--good);} .hdot.bad{background:var(--bad);} .hdot.warn{background:var(--warn);} .hdot.na{background:var(--line);}
+  .hq-out{cursor:pointer;}
+  .hq-out .hd .ttl{color:var(--text); font-size:15px;}
+  .hq-out .go{color:var(--muted); font-size:12px; font-weight:600; display:flex; align-items:center; gap:2px;}
+  .hq-kpi{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:12px;}
+  .hq-kpi .k{font-size:11.5px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.06em;}
+  .hq-kpi .a{font-size:22px; font-weight:800; letter-spacing:-.02em; margin-top:2px;}
+  .hq-kpi .a small{font-size:12.5px; font-weight:600; color:var(--muted); letter-spacing:0;}
+  .hq-kpi .bar{height:7px; margin-top:6px;} .hq-kpi .bar .pace{top:-3px; bottom:-3px;}
+  .hq-tot{background:linear-gradient(145deg,var(--navy-2) 0%,var(--brand) 120%); color:#fff; border:0;}
+  .hq-tot .k{color:rgba(255,255,255,.75);} .hq-tot .a small{color:rgba(255,255,255,.75);}
+  .hq-tot .bar{background:rgba(255,255,255,.22);} .hq-tot .bar>i{background:#fff;} .hq-tot .bar .pace{background:#fff;}
+  .hq-tot .ttl{color:#fff !important;} .hq-tot .mnote{color:rgba(255,255,255,.75);}
 </style>
 </head>
 <body>
@@ -306,6 +333,11 @@
     </div>
     <div class="foot" id="footNote">Data disimpan ke sheet KLIKI · Laporan Telegram kekal</div>
   </div>
+
+  <div id="hqArea">
+    <div class="mchips" id="hChips"></div>
+    <div id="hBody"><div class="mload">Memuat…</div></div>
+  </div>
 </main>
 
 <div id="toast"></div>
@@ -342,7 +374,7 @@
       <div class="hint" style="margin-top:14px;">Tekan butang bawah untuk copy laporan &amp; buka Telegram, kemudian paste dalam group.</div>
       <div class="row2 tg-row">
         <button class="btn" onclick="sendTelegram('lead')"><svg class="i" viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>Leads</button>
-        <button class="btn" onclick="sendTelegram('walkin')"><svg class="i" viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>Walk-in</button>
+        <button class="btn" id="tgWalkin" onclick="sendTelegram('walkin')"><svg class="i" viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>Walk-in</button>
       </div>
       <button class="btn ghost big" style="margin-top:10px;" onclick="closeModal('submitModal')">Tutup</button>
     </div>
@@ -407,17 +439,25 @@ const OUTLETS = {
   SP:  { name:"Sungai Petani", emoji:"🌊", closed:[3], cats:["phone","repair","cc","others"] },
   PDG: { name:"Pendang",       emoji:"🌿", closed:[3], cats:["phone","cc","others"] },
   KLL: { name:"Kelang Lama",   emoji:"🏙️", closed:[],  cats:["phone","repair","cc","others"] },
+  // Customer Service: leads sahaja (tiada walk-in). Data app mula 4/12/2026, sebelum tu dalam MASTER (AN:AO).
+  CS:  { name:"Customer Service", emoji:"🎧", closed:[], cats:["online","buyback"], kinds:["lead"], start:"2026-12-04" },
 };
+const HQ = "HQ"; // admin: lihat semua outlet, PIN master sahaja
+const kindsOf = o => OUTLETS[o].kinds || ["lead","walkin"];
+const startOf = o => OUTLETS[o].start || START_DATE;
 const CAT = {
   phone:{emoji:"📱", label:"Phone", ic:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>'},
   repair:{emoji:"🔧", label:"Repair", ic:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>'},
   cc:{emoji:"💰", label:"Cash Converter", ic:'<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>'},
   others:{emoji:"📋", label:"Others", ic:'<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'},
+  online:{emoji:"📦", label:"Online Postage", ic:'<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>'},
+  buyback:{emoji:"🤝", label:"Buyback", ic:'<path d="M12 2v20"/><path d="M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'},
 };
 const svg = (d,cls="i") => `<svg class="${cls}" viewBox="0 0 24 24">${d}</svg>`;
-const DOT = {phone:"var(--c-phone)", repair:"var(--c-repair)", cc:"var(--c-cc)", others:"var(--c-others)"};
+const DOT = {phone:"var(--c-phone)", repair:"var(--c-repair)", cc:"var(--c-cc)", others:"var(--c-others)", online:"var(--c-online)", buyback:"var(--c-buyback)"};
 const KIND = { lead:{label:"Leads", title:"LEADS"}, walkin:{label:"Walk-in", title:"WALK-IN"} };
-const ALLC = ["phone","repair","cc","others"];
+const ALLC = ["phone","repair","cc","others","online","buyback"];
+const zero = () => ({phone:0,repair:0,cc:0,others:0,online:0,buyback:0});
 
 /* ================= STORE ================= */
 // store = { counts: {"AOR|2026-10-23|lead": {phone..}}, sent: {"AOR|2026-10-23": {at,pic,sig}}, queue:[payload], auth:{AOR:{pin,pic}}, device, lastOutlet, kind, migrated }
@@ -441,7 +481,7 @@ document.getElementById("dateTag").textContent = prettyDate(todayStr());
 
 /* ================= COUNTS ================= */
 const ck = (o,d,k) => o+"|"+d+"|"+k;
-function getCounts(o,d,k){ return Object.assign({phone:0,repair:0,cc:0,others:0}, S.counts[ck(o,d,k)]||{}); }
+function getCounts(o,d,k){ return Object.assign(zero(), S.counts[ck(o,d,k)]||{}); }
 function setCounts(o,d,k,v){ S.counts[ck(o,d,k)] = v; save(); }
 const total = v => ALLC.reduce((a,c)=>a+(v[c]||0),0);
 function sig(o,d){ return JSON.stringify([getCounts(o,d,"lead"), getCounts(o,d,"walkin")]); }
@@ -493,18 +533,31 @@ const isNetErr = e => e instanceof TypeError || /HTTP 5|Failed to fetch|NetworkE
 /* ================= OUTLET ================= */
 const sel = document.getElementById("outletSelect");
 Object.entries(OUTLETS).forEach(([k,o])=>{ const op=document.createElement("option"); op.value=k; op.textContent=o.name; sel.appendChild(op); });
+{ const op=document.createElement("option"); op.value=HQ; op.textContent="HQ · Admin (semua outlet)"; sel.appendChild(op); }
 
 function selectOutlet(o){
-  outlet = o; S.lastOutlet = o; save(); sel.value = o;
+  S.lastOutlet = o; save(); sel.value = o;
   document.getElementById("emptyState").style.display="none";
-  document.getElementById("trackerArea").style.display="block";
   document.getElementById("pinBtn").classList.remove("hidden");
-  setKind(view!=="count" ? view : kind);
+  const isHQ = o===HQ;
+  document.getElementById("trackerArea").style.display = isHQ ? "none" : "block";
+  document.getElementById("hqArea").style.display = isHQ ? "block" : "none";
+  if(isHQ){ outlet = null; document.getElementById("closedBanner").classList.add("hidden"); openHQ(); if(SCRIPT_URL && !S.hq) openPin(); return; }
+  outlet = o;
+  // butang tab ikut outlet: CS tiada Walk-in & Skor
+  const tabs = kindsOf(o).concat(["month"], o==="CS" ? [] : ["score"]);
+  document.querySelectorAll("#kindToggle button").forEach(b=>b.classList.toggle("hidden", !tabs.includes(b.dataset.k)));
+  document.getElementById("kindToggle").style.gridTemplateColumns = "repeat("+tabs.length+",1fr)";
+  let k = view!=="count" ? view : kind;
+  if(!tabs.includes(k)) k = "lead";
+  setKind(k);
   fetchServerStatus();
   if(SCRIPT_URL && !S.auth[o]) openPin();
 }
 let view = S.view || "count"; // "count" | "month" | "score"
 function setKind(k){
+  if(outlet && !kindsOf(outlet).includes(k) && k!=="month" && k!=="score") k = "lead";
+  if(outlet==="CS" && k==="score") k = "lead";
   if(k==="month" || k==="score"){ view=k; }
   else { view="count"; kind=k; S.kind=k; }
   S.view=view; save();
@@ -593,12 +646,14 @@ function submitSubtract(){
   render(); toast("Ditolak "+n+" dari "+CAT[c].label);
 }
 function openReset(){ document.getElementById("resetHint").textContent="Reset semua kiraan "+KIND[kind].label+" hari ini untuk "+OUTLETS[outlet].name+"?"; show("resetModal"); }
-function submitReset(){ closeModal("resetModal"); setCounts(outlet,todayStr(),kind,{phone:0,repair:0,cc:0,others:0}); render(); toast("Direset"); }
+function submitReset(){ closeModal("resetModal"); setCounts(outlet,todayStr(),kind,zero()); render(); toast("Direset"); }
 
 /* ================= PIN ================= */
 function openPin(){
-  const a = S.auth[outlet] || {};
-  document.getElementById("pinHint").textContent = "PIN "+OUTLETS[outlet].name+" (dari marketing). Sekali sahaja untuk phone ini.";
+  const isHQ = sel.value===HQ;
+  const a = (isHQ ? S.hq : S.auth[outlet]) || {};
+  document.getElementById("pinHint").textContent = isHQ ? "PIN master HQ (marketing). Sekali sahaja untuk phone ini."
+    : "PIN "+OUTLETS[outlet].name+" (dari marketing). Sekali sahaja untuk phone ini.";
   document.getElementById("pinPic").value = a.pic || S.lastPic || "";
   document.getElementById("pinInput").value = "";
   document.getElementById("pinErr").textContent = "";
@@ -608,13 +663,19 @@ async function submitPin(){
   const pic=document.getElementById("pinPic").value.trim(), pin=document.getElementById("pinInput").value.trim(), err=document.getElementById("pinErr");
   if(!pic){ err.textContent="Isi nama PIC."; return; }
   if(!pin){ err.textContent="Isi PIN."; return; }
-  if(!SCRIPT_URL){ S.auth[outlet]={pin,pic}; S.lastPic=pic; save(); closeModal("pinModal"); return; }
+  const isHQ = sel.value===HQ;
+  if(!SCRIPT_URL){ if(isHQ) S.hq={pin,pic}; else S.auth[outlet]={pin,pic}; S.lastPic=pic; save(); closeModal("pinModal"); return; }
   const btn=document.getElementById("pinGo"); btn.disabled=true; err.textContent="Menyemak…";
   try{
-    const r = await api({action:"login", outlet, pin});
+    const r = await api({action:"login", outlet: isHQ ? HQ : outlet, pin});
     if(!r.ok){ err.textContent = r.error || "Gagal"; return; }
+    if(isHQ){
+      if(!r.master){ err.textContent = "PIN ni bukan PIN HQ."; return; }
+      S.hq = {pin,pic}; Object.keys(OUTLETS).forEach(k=>S.auth[k]={pin,pic,master:true});
+      S.lastPic=pic; save(); closeModal("pinModal"); toast("PIN HQ ✓ semua outlet dibuka"); openHQ(); return;
+    }
     // PIN master (marketing): sah untuk semua outlet, jadi buka semua sekali gus
-    if(r.master){ Object.keys(OUTLETS).forEach(k=>S.auth[k]={pin,pic,master:true}); }
+    if(r.master){ Object.keys(OUTLETS).forEach(k=>S.auth[k]={pin,pic,master:true}); S.hq={pin,pic}; }
     else S.auth[outlet]={pin,pic};
     S.lastPic=pic; save(); closeModal("pinModal"); toast(r.master ? "PIN master ✓ semua outlet dibuka" : "PIN disahkan ✓");
     if(view==="score") openScore();
@@ -625,7 +686,7 @@ async function submitPin(){
 /* ================= SUBMIT ================= */
 function repHTML(o,d,editable){
   const def=OUTLETS[o];
-  return ["lead","walkin"].map(k=>{
+  return kindsOf(o).map(k=>{
     const v=getCounts(o,d,k);
     return `<div class="rep"><h4><span class="k-${k}">${KIND[k].label}</span><span class="tot">${total(v)}</span></h4>`+
       def.cats.map(c=>`<div class="r"><span><i class="d" style="background:${DOT[c]}"></i>${CAT[c].label}</span><b>${v[c]||0}</b></div>`).join("")+`</div>`;
@@ -634,7 +695,7 @@ function repHTML(o,d,editable){
 function openSubmit(){
   const d=todayStr();
   document.getElementById("smTitle").textContent="Hantar laporan "+OUTLETS[outlet].name;
-  document.getElementById("smHint").textContent=prettyDate(d)+". Semak nombor Leads & Walk-in. Hantar semula akan ganti nombor sebelum ni.";
+  document.getElementById("smHint").textContent=prettyDate(d)+". Semak nombor "+kindsOf(outlet).map(k=>KIND[k].label).join(" & ")+". Hantar semula akan ganti nombor sebelum ni.";
   document.getElementById("smBody").innerHTML=repHTML(outlet,d);
   document.getElementById("smErr").textContent="";
   document.getElementById("smActions").classList.remove("hidden");
@@ -653,8 +714,8 @@ async function sendReport(o, d, errId, btnId, onDone){
   const auth=S.auth[o];
   if(!SCRIPT_URL){ err.textContent=""; onDone(); return; }
   if(!auth){ closeModal("submitModal"); closeModal("editModal"); openPin(); toast("Masuk PIN dulu"); return; }
-  const payload = { action:"submit", outlet:o, date:d, pin:auth.pin, pic:auth.pic, device:S.device,
-    lead:getCounts(o,d,"lead"), walkin:getCounts(o,d,"walkin") };
+  const payload = { action:"submit", outlet:o, date:d, pin:auth.pin, pic:auth.pic, device:S.device };
+  kindsOf(o).forEach(k=>payload[k]=getCounts(o,d,k));
   const snap = sig(o,d);
   btn.disabled=true; err.textContent="Menghantar…";
   try{
@@ -693,7 +754,7 @@ async function flushQueue(){
   flushing=false; render();
 }
 window.addEventListener("online", flushQueue);
-document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ flushQueue(); fetchServerStatus(); render(); if(view==="month") openMonth(); if(view==="score") openScore(); } });
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ flushQueue(); if(sel.value===HQ){ openHQ(); return; } fetchServerStatus(); render(); if(view==="month") openMonth(); if(view==="score") openScore(); } });
 
 /* ================= TELEGRAM ================= */
 function reportText(k, o, d){
@@ -719,7 +780,7 @@ function copyText(text){
 /* ================= EDIT ================= */
 function openEdit(){
   const d=todayStr(), inp=document.getElementById("edDate");
-  inp.max=d; inp.min=START_DATE; inp.value=d;
+  inp.max=d; inp.min=startOf(outlet); inp.value=d;
   document.getElementById("edErr").textContent="";
   show("editModal"); loadEditDate();
 }
@@ -728,7 +789,7 @@ async function loadEditDate(){
   document.getElementById("edErr").textContent=""; form.innerHTML=""; go.disabled=true;
   if(!d) return;
   if(d>todayStr()){ info.textContent="Tak boleh pilih tarikh akan datang."; return; }
-  if(d<START_DATE){ info.textContent="Data sebelum "+START_DATE+" dalam MASTER SHEET. Hubungi HOD Sales."; return; }
+  if(d<startOf(outlet)){ info.textContent="Data sebelum "+startOf(outlet)+" dalam MASTER SHEET. Hubungi HOD Sales."; return; }
   if(isClosed(outlet,d)){ info.textContent=OUTLETS[outlet].name+" tutup hari ni. Masukkan dalam hari bekerja seterusnya."; return; }
   if(todayStr()>editDeadline(d)){ info.textContent="Data bulan ni dah dikunci (cutoff "+editDeadline(d)+")."; return; }
   let src="phone ini";
@@ -751,7 +812,7 @@ async function loadEditDate(){
   } else if(!local) src="kosong";
   info.textContent="Sumber nombor: "+src;
   const def=OUTLETS[outlet];
-  form.innerHTML = ["lead","walkin"].map(k=>{
+  form.innerHTML = kindsOf(outlet).map(k=>{
     const v=getCounts(outlet,d,k);
     return `<div class="rep"><h4><span class="k-${k}">${KIND[k].label}</span></h4><div class="edit-grid">`+
       def.cats.map(c=>`<div class="f"><span>${CAT[c].label}</span><input type="number" min="0" inputmode="numeric" data-k="${k}" data-c="${c}" value="${v[c]||0}"></div>`).join("")+`</div></div>`;
@@ -760,13 +821,13 @@ async function loadEditDate(){
 }
 async function submitEdit(){
   const d=document.getElementById("edDate").value, err=document.getElementById("edErr");
-  const vals={lead:{phone:0,repair:0,cc:0,others:0}, walkin:{phone:0,repair:0,cc:0,others:0}};
+  const vals={}; kindsOf(outlet).forEach(k=>vals[k]=zero());
   for(const i of document.querySelectorAll("#edForm input")){
     const n=Number(i.value);
     if(!Number.isInteger(n) || n<0){ err.textContent="Nombor mesti 0 atau lebih."; return; }
     vals[i.dataset.k][i.dataset.c]=n;
   }
-  setCounts(outlet,d,"lead",vals.lead); setCounts(outlet,d,"walkin",vals.walkin);
+  Object.keys(vals).forEach(k=>setCounts(outlet,d,k,vals[k]));
   await sendReport(outlet, d, "edErr", "edGo", ()=>{
     closeModal("editModal");
     reportDate=d;
@@ -785,7 +846,7 @@ async function submitEdit(){
 // Dari START_DATE = sheet LIVE (app ini). Mirror dibaca terus setiap kali, jadi kalau HOD Sales lengkapkan
 // tarikh lama dalam MASTER, app ni ikut sendiri. Tiada data disalin ke LIVE sheet.
 const MIRROR_ID = "1Go5p9o2PE3xHZOhVmg1PZZZYKrqY7INaFiQ-28frz-w";
-const MIRROR_KEY = "kliki_tracker_mirror_v1";
+const MIRROR_KEY = "kliki_tracker_mirror_v2";
 const MCATS = ["phone","repair","cc"]; // kategori target (Others tiada target)
 const MIRROR_COLS = {
   AOR:[{ lead:["aor LEAD PHONE","aor LEAD REPAIR","aor LEAD CC"], walkin:["aor WALK IN PHONE","aor WALK IN REPAIR","aor WALK IN CC"] }],
@@ -796,6 +857,8 @@ const MIRROR_COLS = {
     { until:"2026-08-19", lead:["kul LEAD PHONE","kul LEAD REPAIR","kul LEAD CC"], walkin:["kul WALK IN PHONE","kul WALK IN REPAIR","kul WALK IN CC"] },
     { from:"2026-08-20", lead:["kll PHONE LEAD","kll REPAIR LEAD","kll CC LEAD"], walkin:["kll PHONE WALK IN PHONE","kll REPAIR WALK IN REPAIR","kll WALK IN CC"] },
   ],
+  // Customer Service: leads sahaja
+  CS: [{ cats:["online","buyback"], lead:["hq ONLINE POSTAGE LEAD","hq BUYBACK LEAD"] }],
 };
 const PLAN_KEY = { AOR:"AOR", SP:"SP", PDG:"PDG", KLL:"KUL" }; // kunci outlet dalam config dashboard
 const BLN3 = ["Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ogo","Sep","Okt","Nov","Dis"];
@@ -828,7 +891,8 @@ function parseMirror(rows){
   const norm = h => String(h||"").trim().replace(/\s+/g," ").toLowerCase();
   const head = (rows[0]||[]).map(norm);
   const col = n => { const i=head.indexOf(norm(n)); if(i<0) throw new Error('Kolum "'+n+'" tiada dalam MASTER'); return i; };
-  const plan = Object.entries(MIRROR_COLS).map(([o,spans])=>[o, spans.map(s=>({ from:s.from||"0000", until:s.until||"9999", lead:s.lead.map(col), walkin:s.walkin.map(col) }))]);
+  const plan = Object.entries(MIRROR_COLS).map(([o,spans])=>[o, spans.map(s=>({ from:s.from||"0000", until:s.until||"9999", cats:s.cats||MCATS,
+    lead:s.lead.map(col), walkin:s.walkin ? s.walkin.map(col) : null }))]);
   const out = {}; Object.keys(MIRROR_COLS).forEach(o=>out[o]={});
   // simpan 13 bulan terakhir sahaja (cukup untuk banding, kecil untuk cache)
   const cut = new Date(); cut.setMonth(cut.getMonth()-13);
@@ -838,7 +902,7 @@ function parseMirror(rows){
     for(const [o,spans] of plan){
       const sp = spans.find(x=>iso>=x.from && iso<=x.until); if(!sp) continue;
       const v={lead:{},walkin:{}}; let any=false;
-      MCATS.forEach((c,i)=>{ v.lead[c]=numOrNull(r[sp.lead[i]]); v.walkin[c]=numOrNull(r[sp.walkin[i]]); if(v.lead[c]!=null||v.walkin[c]!=null) any=true; });
+      sp.cats.forEach((c,i)=>{ v.lead[c]=numOrNull(r[sp.lead[i]]); v.walkin[c]=sp.walkin ? numOrNull(r[sp.walkin[i]]) : null; if(v.lead[c]!=null||v.walkin[c]!=null) any=true; });
       if(any) out[o][iso]=v;
     }
   }
@@ -848,7 +912,7 @@ function loadMirror(force){
   if(mirrorLoading) return mirrorLoading;
   if(mirror && !force && Date.now()-mirrorAt < 10*60000) return Promise.resolve(mirror);
   if(!mirror){ try{ const c=JSON.parse(localStorage.getItem(MIRROR_KEY)); if(c&&c.data){ mirror=c.data; mirrorAt=c.at; } }catch(e){} }
-  const url = "https://docs.google.com/spreadsheets/d/"+MIRROR_ID+"/export?format=csv&gid=0&range=A1:AE2400";
+  const url = "https://docs.google.com/spreadsheets/d/"+MIRROR_ID+"/export?format=csv&gid=0&range=A1:AO2400";
   mirrorLoading = fetch(url,{cache:"no-store"}).then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.text(); })
     .then(t=>{
       if(/^\s*</.test(t)) throw new Error("MASTER tak boleh dibaca");
@@ -861,12 +925,13 @@ function loadMirror(force){
   return mirrorLoading;
 }
 async function loadLive(o, ymKey){
-  const k=o+"|"+ymKey, c=liveCache[k];
+  const k=(o||"ALL")+"|"+ymKey, c=liveCache[k];
   if(!SCRIPT_URL) return {rows:[], ok:true};
   if(c && Date.now()-c.at < 60000) return c;
   const from = (ymKey+"-01") < START_DATE ? START_DATE : ymKey+"-01";
   try{
-    const r = await apiGet({action:"entries", outlet:o, from});
+    const q = {action:"entries", from}; if(o) q.outlet = o;
+    const r = await apiGet(q);
     if(!r.ok) throw new Error(r.error||"ralat");
     return liveCache[k] = {at:Date.now(), ok:true, rows:(r.rows||[]).filter(x=>String(x.date).slice(0,7)===ymKey)};
   }catch(e){ return c ? Object.assign({}, c, {stale:true}) : {rows:[], ok:false, err:e.message}; }
@@ -894,10 +959,10 @@ function monthDays(o, ymKey, live){
     const iso = ymKey+"-"+pad2(d);
     if(iso > today) break;
     const day = { iso, closed:isClosed(o,iso), src:null, lead:null, walkin:null };
-    const z = () => ({phone:0,repair:0,cc:0,others:0});
-    if(iso < START_DATE){
+    const z = zero;
+    if(iso < startOf(o)){
       const v = mirror && mirror[o] && mirror[o][iso];
-      if(v){ day.src="M"; ["lead","walkin"].forEach(k=>{ const t=z(); MCATS.forEach(c=>t[c]=v[k][c]||0); day[k]=t; }); }
+      if(v){ day.src="M"; kindsOf(o).forEach(k=>{ const t=z(); Object.keys(v[k]).forEach(c=>t[c]=v[k][c]||0); day[k]=t; }); }
     } else {
       const sv = liveBy[iso], localL = S.counts[ck(o,iso,"lead")], localW = S.counts[ck(o,iso,"walkin")];
       const sent = S.sent[o+"|"+iso];
@@ -907,7 +972,7 @@ function monthDays(o, ymKey, live){
         day.lead = getCounts(o,iso,"lead"); day.walkin = getCounts(o,iso,"walkin");
       } else if(sv){
         day.src = "A";
-        ["lead","walkin"].forEach(k=>{ const t=z(); if(sv[k]) ALLC.forEach(c=>t[c]=Number(sv[k][c])||0); day[k]=t; });
+        kindsOf(o).forEach(k=>{ const t=z(); if(sv[k]) ALLC.forEach(c=>t[c]=Number(sv[k][c])||0); day[k]=t; });
       }
     }
     days.push(day);
@@ -935,7 +1000,7 @@ function monthChips(id){
   document.getElementById(id||"mChips").innerHTML = out.map(k=>{ const [y,m]=k.split("-").map(Number);
     return `<button class="mchip${k===mMonth?" on":""}" onclick="pickMonth('${k}')">${BLN3[m-1]} ${String(y).slice(2)}</button>`; }).join("");
 }
-function pickMonth(k){ mMonth=k; if(view==="score") openScore(); else openMonth(); }
+function pickMonth(k){ mMonth=k; if(sel.value===HQ) openHQ(); else if(view==="score") openScore(); else openMonth(); }
 
 let monthReq = 0;
 async function openMonth(){
@@ -943,7 +1008,7 @@ async function openMonth(){
   monthChips("mChips");
   const req = ++monthReq, o = outlet, key = mMonth;
   const body = document.getElementById("mBody");
-  const needM = (key+"-01") < START_DATE, needL = (key+"-31") >= START_DATE;
+  const needM = (key+"-01") < startOf(o), needL = (key+"-31") >= START_DATE;
   if(!(needM && !mirror)) renderMonth(o, key, {rows:[]}, true); else body.innerHTML = `<div class="mload">Memuat data ${BLN3[Number(key.slice(5))-1]}…</div>`;
   const [ , live] = await Promise.all([ needM ? loadMirror() : null, needL ? loadLive(o,key) : {rows:[],ok:true} ]);
   if(req!==monthReq || view!=="month" || o!==outlet) return;
@@ -963,19 +1028,19 @@ function renderMonth(o, key, live, partial){
   const M = monthDays(o, key, live), {y,m} = M, today = todayStr();
   const plan = monthPlan(o, y, m), cfgOk = !!window.KLIKI_CONFIG;
   const {isCur, tot, done, left, pace} = paceOf(o, key, M);
-  const sums = {lead:{phone:0,repair:0,cc:0,others:0}, walkin:{phone:0,repair:0,cc:0,others:0}};
-  M.days.forEach(d=>["lead","walkin"].forEach(k=>{ if(d[k]) ALLC.forEach(c=>sums[k][c]+=d[k][c]||0); }));
+  const KS = kindsOf(o), sums = {lead:zero(), walkin:zero()};
+  M.days.forEach(d=>KS.forEach(k=>{ if(d[k]) ALLC.forEach(c=>sums[k][c]+=d[k][c]||0); }));
   const missing = M.days.filter(d=>!d.closed && !d.src && d.iso<today);
   const pending = M.days.filter(d=>d.src==="P");
 
   const icon = {lead:'<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 21l1.9-5.2a8.4 8.4 0 0 1 7.6-12.3 8.5 8.5 0 0 1 8.5 8z"/>',
     walkin:'<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>'};
-  const cats = MCATS.filter(c=>def.cats.includes(c));
+  const cats = def.kinds ? def.cats : MCATS.filter(c=>def.cats.includes(c));
   let h = "";
 
-  ["lead","walkin"].forEach(k=>{
+  KS.forEach(k=>{
     const a = cats.reduce((s,c)=>s+sums[k][c],0);
-    const t = plan ? plan[k].total : null;
+    const t = plan && plan[k] ? plan[k].total : null;
     const st = statusOf(a, t, pace);
     const pct = t ? Math.round(a/t*100) : null;
     h += `<div class="mcard"><div class="hd"><div class="ttl">${svg(icon[k])}${KIND[k].label}</div><span class="pill ${st.cls}">${st.txt}</span></div>`;
@@ -984,7 +1049,7 @@ function renderMonth(o, key, live, partial){
     if(t && isCur && left>0 && a<t) h += `<div class="mline">Perlu <b>${fmtN(Math.ceil((t-a)/left))} sehari</b> untuk ${left} hari operasi lagi.</div>`;
     else if(t && isCur && a<t && left===0) h += `<div class="mline">Hari operasi bulan ni dah habis.</div>`;
     cats.forEach(c=>{
-      const ca = sums[k][c], ct = plan ? plan[k][c] : null;
+      const ca = sums[k][c], ct = plan && plan[k] ? plan[k][c] : null;
       h += `<div class="crow"><div class="t"><span><i class="d" style="background:${DOT[c]}"></i>${CAT[c].label}</span><span><b>${fmtN(ca)}</b>${ct!=null?" / "+fmtN(ct):""}</span></div>`;
       if(ct) h += `<div class="bar sm"><i style="width:${Math.min(100,ca/ct*100)}%; background:${DOT[c]}"></i>${isCur?`<span class="pace" style="left:${pace*100}%"></span>`:""}</div>`;
       h += `</div>`;
@@ -999,38 +1064,38 @@ function renderMonth(o, key, live, partial){
   if(missing.length && !partial){
     const list = missing.map(d=>Number(d.iso.slice(8))).join(", ");
     h += `<div class="mwarn"><b>${missing.length} hari operasi tiada data</b> (${list} ${BLN3[m-1]}). `+
-      (missing.some(d=>d.iso<START_DATE) ? "Tarikh sebelum "+Number(START_DATE.slice(8))+"/"+Number(START_DATE.slice(5,7))+" kena dilengkapkan dalam MASTER SHEET oleh HOD Sales. " : "")+
-      (missing.some(d=>d.iso>=START_DATE) ? "Tarikh dari "+Number(START_DATE.slice(8))+"/"+Number(START_DATE.slice(5,7))+" boleh diisi guna Edit / Terlupa." : "")+`</div>`;
+      (missing.some(d=>d.iso<startOf(o)) ? "Tarikh sebelum "+Number(startOf(o).slice(8))+"/"+Number(startOf(o).slice(5,7))+" kena dilengkapkan dalam MASTER SHEET oleh HOD Sales. " : "")+
+      (missing.some(d=>d.iso>=startOf(o)) ? "Tarikh dari "+Number(startOf(o).slice(8))+"/"+Number(startOf(o).slice(5,7))+" boleh diisi guna Edit / Terlupa." : "")+`</div>`;
   }
   if(pending.length) h += `<div class="mwarn"><b>${pending.length} hari belum dihantar ke sheet</b> dari phone ni. Buka Edit / Terlupa dan hantar.</div>`;
 
   // senarai harian
   const rows = M.days.slice().reverse().filter(d=>d.src || !d.closed);
-  h += `<h2>Harian</h2><div class="mcard"><table class="dtab"><thead><tr><th>Tarikh</th><th>Leads</th><th>Walk-in</th><th></th></tr></thead><tbody>`;
+  h += `<h2>Harian</h2><div class="mcard"><table class="dtab"><thead><tr><th>Tarikh</th>${KS.map(k=>"<th>"+KIND[k].label+"</th>").join("")}<th></th></tr></thead><tbody>`;
   rows.forEach(d=>{
     const dt = new Date(d.iso+"T00:00:00"), lbl = HR3[dt.getDay()]+" "+dt.getDate();
-    if(!d.src){ h += `<tr class="miss"><td>${lbl}</td><td colspan="2">${partial?"…":"tiada data"}</td><td></td></tr>`; return; }
+    if(!d.src){ h += `<tr class="miss"><td>${lbl}</td><td colspan="${KS.length}">${partial?"…":"tiada data"}</td><td></td></tr>`; return; }
     const cell = v => { const s = cats.map(c=>v[c]||0).join(" · "); return `<b>${fmtN(cats.reduce((a,c)=>a+(v[c]||0),0))}</b><small>${s}</small>`; };
     const tag = {M:'<span class="src">MASTER</span>', A:'<span class="src app">APP</span>', L:'<span class="src app">LIVE</span>', P:'<span class="src">BELUM HANTAR</span>'}[d.src];
-    h += `<tr><td>${lbl}${d.closed?'<small>hari tutup</small>':""}</td><td>${cell(d.lead)}</td><td>${cell(d.walkin)}</td><td>${tag}</td></tr>`;
+    h += `<tr><td>${lbl}${d.closed?'<small>hari tutup</small>':""}</td>${KS.map(k=>"<td>"+cell(d[k])+"</td>").join("")}<td>${tag}</td></tr>`;
   });
-  if(!rows.length) h += `<tr><td colspan="4" class="mload">Belum ada data bulan ni.</td></tr>`;
+  if(!rows.length) h += `<tr><td colspan="${KS.length+2}" class="mload">Belum ada data bulan ni.</td></tr>`;
   h += `</tbody></table><div class="mnote">Pecahan kecil ikut ${cats.map(c=>CAT[c].label).join(" · ")}.</div></div>`;
 
   // nota sumber
   const notes = [];
-  notes.push("Sebelum "+prettyDate(START_DATE).replace(/^\w+, /,"")+": MASTER SHEET (diisi HOD Sales). Selepas itu: app ni.");
+  notes.push("Sebelum "+prettyDate(startOf(o)).replace(/^\w+, /,"")+": MASTER SHEET (diisi HOD Sales). Selepas itu: app ni.");
   if(o==="KLL" && key<="2026-08") notes.push("Sebelum 20 Ogos dikira dari data Kulim.");
   if(plan) notes.push("Target ikut brief company, garis menegak pada bar = sasaran setakat hari ini ("+done+"/"+tot+" hari operasi).");
   else if(!cfgOk) notes.push("Target tak dapat dimuat (tiada internet). Nombor sebenar masih betul.");
   else notes.push("Target bulan ni belum ditetapkan.");
-  if(mirrorErr && (key+"-01")<START_DATE) notes.push("MASTER tak dapat dibaca ("+esc(mirrorErr)+")"+(mirror?", guna salinan terakhir.":"."));
+  if(mirrorErr && (key+"-01")<startOf(o)) notes.push("MASTER tak dapat dibaca ("+esc(mirrorErr)+")"+(mirror?", guna salinan terakhir.":"."));
   if(live && live.ok===false) notes.push("Data app tak dapat dimuat ("+esc(live.err||"offline")+").");
   h += `<div class="foot" style="text-align:left; line-height:1.6;">${notes.join("<br>")}</div>`;
   body.innerHTML = h;
 }
 // config dashboard dimuat secara defer: lukis semula bila siap
-window.addEventListener("load", ()=>{ if(view==="month") openMonth(); if(view==="score") openScore(); });
+window.addEventListener("load", ()=>{ if(sel.value===HQ) openHQ(); else if(view==="month") openMonth(); else if(view==="score") openScore(); });
 
 /* ================= SKOR ================= */
 // Skor outlet = KPI yang outlet kawal sahaja: Content Supply + Leads/Walk-in ikut kategori.
@@ -1232,8 +1297,105 @@ function renderScore(o, key){
   body.innerHTML = h;
 }
 
+/* ================= HQ (ADMIN) ================= */
+// Lihat semua outlet sekali gus: status hantar hari ini + prestasi bulan vs target. PIN master sahaja.
+let hqReq = 0;
+async function openHQ(){
+  const body = document.getElementById("hBody");
+  monthChips("hChips");
+  if(SCRIPT_URL && !S.hq){
+    body.innerHTML = `<div class="mcard slock"><div class="hint">Paparan HQ untuk admin sahaja. Masuk PIN master dulu.</div>
+      <button class="btn primary" onclick="openPin()">${svg('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>')}Masuk PIN HQ</button></div>`;
+    return;
+  }
+  const req = ++hqReq, key = mMonth;
+  const needM = Object.keys(OUTLETS).some(o=>(key+"-01") < startOf(o)), needL = (key+"-31") >= START_DATE;
+  if(!body.querySelector(".mcard")) body.innerHTML = `<div class="mload">Memuat semua outlet…</div>`;
+  const [ , live] = await Promise.all([ needM ? loadMirror() : null, needL ? loadLive(null, key) : {rows:[],ok:true} ]);
+  if(req!==hqReq || sel.value!==HQ) return;
+  renderHQ(key, live);
+}
+function renderHQ(key, live){
+  const body = document.getElementById("hBody"), today = todayStr(), isCur = key===today.slice(0,7);
+  const [y,m] = key.split("-").map(Number);
+  const icon = {lead:'<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 21l1.9-5.2a8.4 8.4 0 0 1 7.6-12.3 8.5 8.5 0 0 1 8.5 8z"/>',
+    walkin:'<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>'};
+  const chev = svg('<path d="M9 6l6 6-6 6"/>');
+  const sumC = (v, cats) => v ? cats.reduce((a,c)=>a+(v[c]||0),0) : 0;
+  const stats = Object.keys(OUTLETS).map(o=>{
+    const def = OUTLETS[o], rows = (live.rows||[]).filter(x=>x.outlet===o);
+    const M = monthDays(o, key, {rows}), plan = monthPlan(o, y, m), pc = paceOf(o, key, M);
+    const cats = def.kinds ? def.cats : MCATS.filter(c=>def.cats.includes(c));
+    const res = { o, def, cats, plan, pace:pc.pace, rows, M, k:{} };
+    kindsOf(o).forEach(k=>{
+      const a = M.days.reduce((s,d)=>s+sumC(d[k], cats),0), byCat = {};
+      cats.forEach(c=>byCat[c] = M.days.reduce((s,d)=>s+((d[k]&&d[k][c])||0),0));
+      res.k[k] = { a, t: plan && plan[k] ? plan[k].total : null, byCat };
+    });
+    res.missing = M.days.filter(d=>!d.closed && !d.src && d.iso<today).length;
+    return res;
+  });
+  let h = "";
+
+  // ---- hari ini ----
+  if(isCur){
+    h += `<h2>Hari ini · ${prettyDate(today).replace(/ \d{4}$/,"")}</h2><div class="mcard hq-today">`;
+    stats.forEach(s=>{
+      const tr = s.rows.filter(x=>x.date===today), any = tr[0];
+      const closed = isClosed(s.o, today);
+      let dot="bad", sub="Belum hantar";
+      if(closed){ dot="na"; sub="Tutup hari ini"; }
+      else if(any){ dot="good"; sub="Dihantar "+String(any.updated_at).slice(11,16)+" · "+esc(any.pic); }
+      const val = kindsOf(s.o).map(k=>{ const x=tr.find(r=>r.kind===k); return (x ? `<b>${fmtN(s.cats.reduce((a,c)=>a+(Number(x[c])||0),0))}</b>` : "<b>–</b>")+" "+KIND[k].label.toLowerCase(); }).join("<br>");
+      h += `<div class="hrow" onclick="selectOutlet('${s.o}')"><span class="hdot ${dot}"></span><div class="n">${esc(s.def.name)}<small>${sub}</small></div><div class="v">${val}</div></div>`;
+    });
+    h += `<div class="mnote">Nombor hari ini ikut laporan yang dah dihantar ke sheet. Leads & walk-in tak termasuk Others.</div></div>`;
+  }
+
+  // ---- jumlah company (outlet sahaja, ikut target) ----
+  const outs = stats.filter(s=>!s.def.kinds);
+  const pace = outs.length ? outs[0].pace : 1;
+  h += `<h2>Bulan ${BLN3[m-1]} ${String(y).slice(2)}</h2><div class="mcard hq-tot"><div class="hd"><div class="ttl">Jumlah semua outlet</div></div><div class="hq-kpi">`;
+  ["lead","walkin"].forEach(k=>{
+    const a = outs.reduce((s,x)=>s+x.k[k].a,0), tl = outs.map(x=>x.k[k].t), t = tl.every(v=>v!=null) ? tl.reduce((s,v)=>s+v,0) : null;
+    h += `<div><div class="k">${KIND[k].label}</div><div class="a">${fmtN(a)} <small>${t!=null ? "/ "+fmtN(t)+" · "+Math.round(a/t*100)+"%" : ""}</small></div>`+
+      (t ? `<div class="bar"><i style="width:${Math.min(100,a/t*100)}%"></i>${isCur?`<span class="pace" style="left:${pace*100}%"></span>`:""}</div>` : "")+`</div>`;
+  });
+  h += `</div><div class="mnote">Phone + Repair + CC, ikut target company. Customer Service dikira berasingan.</div></div>`;
+
+  // ---- kad setiap outlet ----
+  stats.forEach(s=>{
+    h += `<div class="mcard hq-out" onclick="selectOutlet('${s.o}')"><div class="hd"><div class="ttl">${esc(s.def.name)}</div><span class="go">Buka${chev}</span></div><div class="hq-kpi">`;
+    if(s.def.kinds){
+      // CS: pecahan Online Postage & Buyback
+      s.cats.forEach(c=>{ h += `<div><div class="k">${CAT[c].label}</div><div class="a">${fmtN(s.k.lead.byCat[c])}</div></div>`; });
+      h += `</div><div class="mline">Jumlah leads <b>${fmtN(s.k.lead.a)}</b> · tiada target.</div>`;
+    } else {
+      kindsOf(s.o).forEach(k=>{
+        const {a,t} = s.k[k], st = statusOf(a, t, s.pace);
+        h += `<div><div class="k">${KIND[k].label}</div><div class="a">${fmtN(a)} <small>${t!=null ? "/ "+fmtN(t) : ""}</small></div>`+
+          (t ? `<div class="bar"><i class="${st.cls==="st-bad"?"bad":"good"}" style="width:${Math.min(100,a/t*100)}%"></i>${isCur?`<span class="pace" style="left:${s.pace*100}%"></span>`:""}</div>` : "")+
+          `<div class="mnote" style="margin-top:6px"><span class="pill ${st.cls}">${st.txt}</span></div></div>`;
+      });
+      h += `</div>`;
+    }
+    if(s.missing) h += `<div class="mnote" style="color:var(--warn)">${s.missing} hari operasi tiada data.</div>`;
+    h += `</div>`;
+  });
+
+  const notes = [];
+  if(live && live.ok===false) notes.push("Data app tak dapat dimuat ("+esc(live.err||"offline")+").");
+  if(!window.KLIKI_CONFIG) notes.push("Target tak dapat dimuat (tiada internet).");
+  notes.push("Tekan mana-mana outlet untuk buka paparan penuh (PIN master dah buka semua outlet).");
+  h += `<div class="foot" style="text-align:left; line-height:1.6;">${notes.join("<br>")}</div>`;
+  body.innerHTML = h;
+}
+
 /* ================= UI UTIL ================= */
-function show(id){ document.getElementById(id).classList.add("show"); }
+function show(id){
+  if(id==="submitModal") document.getElementById("tgWalkin").classList.toggle("hidden", !!outlet && !kindsOf(outlet).includes("walkin"));
+  document.getElementById(id).classList.add("show");
+}
 function closeModal(id){ document.getElementById(id).classList.remove("show"); }
 document.querySelectorAll(".modal-overlay").forEach(m=>m.addEventListener("click",e=>{ if(e.target===m) closeModal(m.id); }));
 let tt=null;
@@ -1244,7 +1406,7 @@ function esc(s){ return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&l
 let lastDay = todayStr();
 setInterval(()=>{ if(todayStr()!==lastDay){ lastDay=todayStr(); document.getElementById("dateTag").textContent=prettyDate(lastDay); serverToday=null; render(); fetchServerStatus(); } }, 60000);
 
-if(S.lastOutlet && OUTLETS[S.lastOutlet]) selectOutlet(S.lastOutlet);
+if(S.lastOutlet && (OUTLETS[S.lastOutlet] || S.lastOutlet===HQ)) selectOutlet(S.lastOutlet);
 flushQueue();
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
