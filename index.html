@@ -144,6 +144,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .modal h3{font-size:19px;font-weight:700;line-height:1.3}.hint{font-size:13.5px;color:var(--teks2);margin-top:3px;text-wrap:balance}
 .modal label{display:block;font-size:13.5px;font-weight:600;margin:16px 0 6px}
 .modal select,.modal input{width:100%;min-height:50px;padding:0 14px;border-radius:13px;border:1px solid var(--garis);background:var(--dasar);color:var(--teks);font:600 16px Inter,system-ui,sans-serif}
+/* Safari iPhone abaikan min-height pada select gaya asal (jadi 29px), sebab tu gaya sendiri */
+.modal select{-webkit-appearance:none;appearance:none;height:50px;padding-right:36px;text-overflow:ellipsis;background:var(--dasar) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8883' stroke-width='2.400' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center/18px}
 .modal-actions,.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 16px;border-radius:14px;border:1px solid var(--garis);background:var(--latar);color:var(--teks);font-size:15px;font-weight:600}.btn svg{width:18px;height:18px}
 .btn.utama{background:var(--teks);border-color:var(--teks);color:var(--atas)}.btn.bahaya{background:#B3261E;border-color:#B3261E;color:#fff}.btn[disabled]{opacity:.45;pointer-events:none}.btn.penuh{width:100%;margin-top:10px}
@@ -1291,10 +1293,15 @@ const SF_KPI = {review:"Google Review", customer:"Gambar", phone:"RAW Phone", re
 const SF_SATU = {review:"Google Review", customer:"gambar customer", phone:"RAW phone", repair:"RAW repair", ba:"before/after"};
 const SF_CAP = {review:"Review", customer:"GC", phone:"POV phone", repair:"POV repair", ba:"GBA"};
 
+// Had masa: tanpa ni, sambungan yang tersangkut (phone tukar app, line hilang sekejap) buat skrin kekal "Menyimpan…" selamanya.
+let sfHad = 20000, sfSelang = 20000;
 async function sfApi(p){
-  const r = await fetch(STAF_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(p)});
-  if(!r.ok) throw new Error("HTTP "+r.status);
-  return r.json();
+  const c = new AbortController(), t = setTimeout(()=>c.abort(), sfHad);
+  try{
+    const r = await fetch(STAF_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(p), signal:c.signal});
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    return await r.json();
+  }finally{ clearTimeout(t); }
 }
 function sfOutletNama(a){ (a||[]).forEach(([k,n])=>{ SF_NAMA[k] = n; }); }
 function sfTerima(d){
@@ -1399,13 +1406,20 @@ function sfSemakSemua(){
   sfModal("Sahkan semua review", `${n} review akan masuk dalam markah. Pastikan semua screenshot dah ditengok.`, `<div class="row2"><button class="btn" type="button" onclick="closeModal('stafModal')">Batal</button><button class="btn utama" type="button" onclick="sfTulis({action:'review',id:sfKini().team[sfOutlet].semak.map(x=>x.id),sah:true},'${n} review disahkan')">Sahkan semua</button></div>`);
 }
 async function sfTulis(p, siap){
-  const b = [...el("sfBody").querySelectorAll("button")]; b.forEach(x=>x.disabled=true); el("sfErr").textContent = "Menyimpan…";
+  const b = [...el("sfBody").querySelectorAll("button")], sini = () => !b[0] || b[0].isConnected; // false = kotak lain dah dibuka semasa menunggu
+  const kata = t => sini() ? el("sfErr").textContent = t : toast(t);
+  const beres = (d, t) => { if(/^(lulus|tukar|henti)$/.test(p.action)) sf.data = {}; sfTerima(d); if(sini()) closeModal("stafModal"); toast(t); if(cur===STAF) draw(); }; // senarai staff berubah: bulan lain dimuat semula
+  const hantar = q => sfApi(Object.assign({token:sf.token, bulan:sfKini().bulan}, q)), tiada = d => d.ok && !d.mohon.some(m=>m.rid===p.rid);
+  b.forEach(x=>x.disabled=true); kata("Menyimpan…");
   try{
-    const d = await sfApi(Object.assign({token:sf.token, bulan:sfKini().bulan}, p));
-    if(!d.ok){ el("sfErr").textContent = d.error || "Gagal"; return; }
-    if(/^(lulus|tukar|henti)$/.test(p.action)) sf.data = {}; // senarai staff berubah: bulan lain dimuat semula
-    sfTerima(d); closeModal("stafModal"); toast(siap); if(cur===STAF) draw();
-  }catch(e){ el("sfErr").textContent = "Tiada internet. Cuba lagi bila ada line."; }
+    const d = await hantar(p); if(d.ok) return beres(d, siap);
+    if(p.action==="lulus" && /dah tiada/.test(d.error)){ const k = await hantar({action:"data"}); if(tiada(k)) return beres(k, "Permohonan ni dah diuruskan"); }
+    kata(d.error || "Gagal");
+  }catch(e){
+    // Server mungkin dah simpan tapi jawapan hilang: tengok senarai sebenar dulu
+    if(p.action==="lulus") try{ kata("Menyemak…"); const k = await hantar({action:"data"}); if(tiada(k)) return beres(k, siap); if(k.ok) return kata("Belum masuk. Tekan sekali lagi."); }catch(x){}
+    kata(e.name==="AbortError" ? "Server lambat jawab. Tekan sekali lagi." : "Tiada internet. Cuba lagi bila ada line.");
+  }
   finally{ b.forEach(x=>x.disabled=false); }
 }
 
@@ -1452,7 +1466,7 @@ async function drawMohon(r){
     if(d.ok){ sf = {token:m.token}; sfTerima(d); toast("Akaun dah lulus. Hai "+sf.nama); return go(sfTabs()[0]); }
     if(d.code==="MASUK"){ sf = {}; sfSave(); draw(); sfModal("Tak diluluskan", "Permohonan tu ditolak atau dah lebih 14 hari. Tanya PIC, kemudian daftar semula.", `<div class="row2"><button class="btn" type="button" onclick="closeModal('stafModal')">Tutup</button><button class="btn utama" type="button" onclick="sfDaftar()">Daftar semula</button></div>`); return; }
   }catch(e){ if(r!==req) return; setData(0,true); }
-  setTimeout(()=>{ if(r===req && cur===STAF && sf.mohon) draw(); }, 20000);
+  setTimeout(()=>{ if(r===req && cur===STAF && sf.mohon) draw(); }, sfSelang);
 }
 function sfBatalMohon(){ sfModal("Guna akaun lain?", "Permohonan kau kekal. Lepas lulus, masuk guna nama dan PIN yang kau cipta tadi.", `<div class="row2"><button class="btn" type="button" onclick="closeModal('stafModal')">Batal</button><button class="btn utama" type="button" onclick="sf={};sfSave();closeModal('stafModal');draw()">Teruskan</button></div>`); }
 
@@ -1481,7 +1495,7 @@ function sfOrang(d){
 }
 function sfUrus(id){
   const d = sfKini(), s = d.urus.orang.find(x=>x.id===id), k = s && (s.nanti||s); if(!s) return;
-  sfModal(esc(s.nama), "Tukar outlet atau jawatan. Bulan lama kekal ikut outlet dan sasaran lama.", `${sfTempat(d,k.outlet,k.jawatan,sfBulanMula(d)[kiniKey()<d.mula?0:1])}<button class="btn utama penuh" type="button" onclick="sfTulis(Object.assign({action:'tukar',staf:'${esc(id)}'},sfIsi()),'Perubahan disimpan')">Simpan perubahan</button><button class="pautan" type="button" onclick="sfHenti('${esc(id)}')">${esc(s.nama)} dah berhenti</button>`);
+  sfModal(esc(s.nama), "Tukar outlet atau jawatan. Bulan lama kekal ikut outlet dan sasaran lama.", `${sfTempat(d,k.outlet,k.jawatan,sfBulanMula(d)[kiniKey()<d.mula?0:1])}<button class="btn utama penuh" type="button" onclick="sfTulis(Object.assign({action:'tukar',staf:'${esc(id)}'},sfIsi()),'Perubahan disimpan')">Simpan perubahan</button><button class="pautan" type="button" onclick="sfHenti('${esc(id)}')">Tandakan ${esc(s.nama)} berhenti</button>`);
 }
 function sfHenti(id){
   const s = sfKini().urus.orang.find(x=>x.id===id), b = kiniKey(); if(!s) return;
