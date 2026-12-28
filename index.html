@@ -178,6 +178,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .tunggu1 h2{font-size:20px;color:var(--teks)}.tunggu1 .kod{display:block;margin:14px 0;font-size:46px;font-weight:700;line-height:1.1;letter-spacing:.08em;color:var(--tema)}.fok .rapat{margin-left:8px}.fok p b{font-weight:700}.amar{border-left:0;color:var(--teks)}.amar b{color:var(--warn)}
 .namas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.cara p{font-size:14px;color:var(--teks2);text-wrap:balance}.cara .cap{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.cara .cap span{padding:5px 11px;border-radius:9px;background:var(--lembut);color:var(--teks);font-weight:600;font-size:13.5px}
 @media (min-width:900px){.tiga.n4{grid-template-columns:repeat(4,1fr)}.tiga.n4>:nth-child(3){border-left:1px solid var(--garis)}.tiga.n4>:nth-child(n+3){border-top:0;margin-top:0;padding-top:0}}
+.akaun1{margin:0 0 18px}.akaun1 p{margin:10px 2px 0;font-size:14px;color:var(--teks2);text-wrap:balance}#pinAkaun:empty{display:none}
 </style>
 </head>
 <body>
@@ -192,6 +193,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
   <label for="pinPic" id="pinLbl">Nama PIC</label><input id="pinPic" autocomplete="name" placeholder="Nama penuh / panggilan" maxlength="40">
   <label for="pinInput">PIN</label><input id="pinInput" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
   <div class="err" id="pinErr" role="alert"></div>
+  <p class="hint" id="pinAkaun"></p>
   <div class="modal-actions"><button class="btn" type="button" onclick="closeModal('pinModal')">Batal</button><button class="btn utama" type="button" id="pinGo" onclick="submitPin()">Sahkan</button></div>
 </div></div>
 
@@ -348,8 +350,8 @@ const STAF_URL = "https://script.google.com/macros/s/AKfycbwoW8I8y84thCtTqYriSMh
 let cur = null, tab = "rekod";
 const STAF = "STAF"; // markah KPI individu, lihat staf.js
 const TABS = ["rekod","markah","juara","outlet"], el = id => document.getElementById(id);
-const PIN_OK = o => o===STAF ? !!sf.token : !SCRIPT_URL || !!(o===HQ ? S.hq : S.auth[o]);
-const ADA_PIN = () => !SCRIPT_URL || !!S.hq || Object.keys(S.auth).length>0; // Markah & Juara: PIN mana-mana outlet
+const PIN_OK = o => o===STAF ? !!sf.token : !SCRIPT_URL || !!akses(o);
+const ADA_PIN = () => !SCRIPT_URL || !!S.hq || !!(S.satu && sf.pas) || Object.keys(S.auth).length>0; // Markah & Juara: PIN mana-mana outlet
 const PILIH = {AOR:"Alor Setar", SP:"Sungai Petani", PDG:"Pendang", KLL:"Kulim / Kelang Lama", CS:"Customer Service", HQ:"HQ · Admin"};
 if(STAF_URL) PILIH.STAF = "Staff · Markah saya";
 const tabKini = () => cur===STAF ? sfTabs() : TABS;
@@ -406,7 +408,7 @@ const kadKunci = t => `<div class="kotak kosong"><span class="kunci">${kunci}</s
 const tarikhPendek = s => prettyDate(s).replace(/ \d{4}$/,"");
 function drawPilih(){
   el("bar").hidden = true; el("pinBtn").hidden = true; setSt("");
-  isi(kepala("Pilih outlet","App akan ingat pilihan kau",{pendek:1})+`<div class="pilih">${Object.keys(PILIH).map(k=>`<button type="button" onclick="selectOutlet('${k}')"><span>${PILIH[k]}</span>${cev}</button>`).join("")}</div>`);
+  isi(kepala("Pilih outlet","App akan ingat pilihan kau",{pendek:1})+(S.satu && !sf.token && !sf.mohon ? `<div class="akaun1"><button class="btn utama penuh" type="button" onclick="openPinStaf()">Masuk akaun staff</button><p>Terus ke outlet kau. Atau pilih outlet dan guna PIN outlet.</p></div>` : "")+`<div class="pilih">${Object.keys(PILIH).map(k=>`<button type="button" onclick="selectOutlet('${k}')"><span>${PILIH[k]}</span>${cev}</button>`).join("")}</div>`);
 }
 
 /* ---- pemilih bulan: 6 bulan terakhir, sama untuk Outlet, Markah dan HQ ---- */
@@ -527,6 +529,8 @@ function submitReset(){ closeModal("resetModal"); setCounts(outlet,todayStr(),su
 /* ================= PIN ================= */
 function openPin(){
   if(cur===STAF) return openPinStaf();
+  if(pasUntuk(cur)) return sfAkaun();
+  pinStaf = false; pinPautan(sf.token || !S.satu ? "" : `Ada akaun Staff? <button class="pau2" type="button" onclick="openPinStaf()">Masuk guna nama dan PIN kau</button>`);
   el("pinH").textContent = "Masuk PIN outlet"; el("pinLbl").textContent = "Nama PIC"; el("pinPic").placeholder = "Nama penuh / panggilan";
   const isHQ = cur===HQ;
   const a = (isHQ ? S.hq : S.auth[outlet]) || {};
@@ -538,7 +542,7 @@ function openPin(){
   show("pinModal");
 }
 async function submitPin(){
-  if(cur===STAF) return submitPinStaf();
+  if(cur===STAF || pinStaf) return submitPinStaf();
   const pic=document.getElementById("pinPic").value.trim(), pin=document.getElementById("pinInput").value.trim(), err=document.getElementById("pinErr");
   if(!pic){ err.textContent="Isi nama PIC."; return; }
   if(!pin){ err.textContent="Isi PIN."; return; }
@@ -590,21 +594,21 @@ async function doSubmit(){ await sendReport(outlet, todayStr(), "smErr", "smGo",
 
 async function sendReport(o, d, errId, btnId, onDone){
   const err=document.getElementById(errId), btn=document.getElementById(btnId);
-  const auth=S.auth[o];
+  const auth=akses(o);
   if(!SCRIPT_URL){ err.textContent=""; onDone(); return; }
   if(!auth){ closeModal("submitModal"); closeModal("editModal"); openPin(); toast("Masuk PIN dulu"); return; }
-  const payload = { action:"submit", outlet:o, date:d, pin:auth.pin, pic:auth.pic, device:S.device };
+  const payload = { action:"submit", outlet:o, date:d, pin:auth.pin, pas:auth.pas, pic:auth.pic, device:S.device };
   kindsOf(o).forEach(k=>payload[k]=getCounts(o,d,k));
   const snap = sig(o,d);
   btn.disabled=true; err.textContent="Menghantar…";
   try{
-    const r = await api(payload);
+    const r = await apiSah(payload);
     if(!r.ok){
       err.textContent = r.error || "Gagal";
-      if(r.code==="PIN"){ delete S.auth[o]; save(); }
+      if(r.code==="PIN" && payload.pin){ delete S.auth[o]; save(); }
       return;
     }
-    S.sent[o+"|"+d] = { at:r.at, pic:auth.pic, sig:snap };
+    S.sent[o+"|"+d] = { at:r.at, pic:payload.pic, sig:snap };
     delete liveCache["ALL|"+d.slice(0,7)];
     S.queue = S.queue.filter(p=>!(p.outlet===o && p.date===d)); save();
     err.textContent=""; toast("Disimpan ke sheet ✓"); onDone();
@@ -623,9 +627,10 @@ async function flushQueue(){
   for(const p of S.queue.slice()){
     try{
       const {sig:snap, ...body} = p;
-      const r = await api(body);
+      const r = await apiSah(body);
+      if(!r.ok && r.code==="PAS"){ toast("Masuk semula untuk hantar laporan "+p.date); break; } // jangan buang laporan
       S.queue = S.queue.filter(x=>x!==p);
-      if(r.ok){ S.sent[p.outlet+"|"+p.date]={at:r.at, pic:p.pic, sig:snap}; toast("Laporan "+p.date+" dah dihantar ✓"); }
+      if(r.ok){ S.sent[p.outlet+"|"+p.date]={at:r.at, pic:body.pic, sig:snap}; toast("Laporan "+p.date+" dah dihantar ✓"); }
       else toast("Laporan "+p.date+" ditolak: "+(r.error||"ralat"));
       save();
     }catch(e){ break; }
@@ -637,7 +642,7 @@ document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ flushQ
 
 /* ================= TELEGRAM ================= */
 function reportText(k, o, d){
-  const def=OUTLETS[o], v=getCounts(o,d,k), sent=S.sent[o+"|"+d], auth=S.auth[o];
+  const def=OUTLETS[o], v=getCounts(o,d,k), sent=S.sent[o+"|"+d], auth=akses(o);
   const lines=["📊 LAPORAN "+KIND[k].title+" : "+def.name, "📅 "+prettyDate(d)];
   def.cats.forEach(c=>lines.push(CAT[c].emoji+" "+CAT[c].label+": "+(v[c]||0)));
   lines.push("📈 JUMLAH: ("+total(v)+") "+KIND[k].label);
@@ -1305,6 +1310,7 @@ async function sfApi(p){
 }
 function sfOutletNama(a){ (a||[]).forEach(([k,n])=>{ SF_NAMA[k] = n; }); }
 function sfTerima(d){
+  if(d.pas){ sf.pas = d.pas; delete d.pas; }
   sfOutletNama(d.outlet);
   sf.peranan = d.saya.peranan; sf.nama = d.saya.nama; sf.data = sf.data || {}; sf.data[d.bulan] = {at:Date.now(), d};
   Object.keys(sf.data).sort().slice(0,-6).forEach(k=>delete sf.data[k]); sfSave();
@@ -1313,6 +1319,55 @@ Object.values(sf.data||{}).forEach(c=>sfOutletNama(c.d.outlet));
 // nombor pada tab: permohonan yang orang ni boleh luluskan
 const sfBil = t => { const c = sf.token && t===(sf.peranan==="hq" ? "orang" : "team") && Object.values(sf.data||{}).sort((a,b)=>b.at-a.at)[0], n = c ? (c.d.mohon||[]).filter(m=>m.boleh).length : 0; return n ? `<i class="bil">${n}</i>` : ""; };
 function sfKeluar(){ const t = sf.token; sf = {}; sfBulan = sfOutlet = null; sfSave(); if(t) sfApi({action:"keluar", token:t}).catch(()=>{}); }
+
+/* ---- Satu login: akaun staff buka tracker outlet dia sekali ---- */
+// Server Staff beri pas yang sah 24 jam, server tracker terima pas tu macam PIN outlet. HQ dapat semua outlet.
+// Pas diperbaharui bila tinggal 18 jam, jadi staff yang berhenti atau pindah hilang akses paling lama sehari.
+let pinStaf = false, pasJalan = null;
+const pasUntuk = o => S.satu && o!==STAF && sf.token && sf.pas && (sf.pas.outlet===o || sf.pas.outlet===HQ) ? sf.pas : null;
+const akses = o => { const p = pasUntuk(o); return p ? {pas:p.t, pic:p.nama} : (o===HQ ? S.hq : S.auth[o]) || null; };
+// Suis: satu login hidup hanya bila server tracker dah faham pas. Server lama jawab kod PIN, server baru jawab kod PAS.
+async function sfCuba(){
+  if(S.satu || !SCRIPT_URL || !STAF_URL) return;
+  try{
+    const r = await api({action:"login", outlet:"SP", pas:"x"}); if(r.code!=="PAS") return;
+    S.satu = true; save();
+    if(!cur) draw(); else if(cur!==STAF && pasUntuk(cur)){ closeModal("pinModal"); draw(); }
+  }catch(e){}
+}
+function sfPas(paksa){
+  if(!sf.token || (!paksa && sf.pas && sf.pas.luput-Date.now() > 18*36e5)) return Promise.resolve();
+  if(pasJalan) return pasJalan;
+  const t = sf.token, lama = (sf.pas||{}).outlet;
+  return pasJalan = sfApi({action:"pas", token:t}).then(j=>{
+    if(sf.token!==t) return;
+    if(j.ok && j.pas){ sf.pas = j.pas; sfSave(); }
+    else if(j.code==="MASUK"){ sfKeluar(); toast("Akaun dah tamat. Sila masuk semula"); }
+    if(!S.satu || (sf.pas||{}).outlet===lama || !cur || cur===STAF) return;
+    if(pasUntuk(cur)) closeModal("pinModal"); draw(); if(!PIN_OK(cur)) openPin();
+  }).catch(()=>{}).finally(()=>{ pasJalan = null; });
+}
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) sfPas(); });
+setInterval(()=>sfPas(), 30*60000);
+// Hantar ke server tracker: pas dulu, kemudian pas baru, akhir sekali PIN outlet yang disimpan dalam phone.
+async function apiSah(body){
+  if(body.pin) return api(body);
+  const o = body.outlet, tolak = r => !r.ok && (r.code==="PAS" || r.code==="PIN");
+  if(sf.pas && sf.pas.luput < Date.now()) await sfPas(true);
+  for(const cuba of [1,2]){
+    const p = pasUntuk(o); if(!p) break;
+    body.pas = p.t; body.pic = p.nama;
+    const r = await api(body); if(!tolak(r)) return r;
+    if(cuba===1) await sfPas(true);
+  }
+  const a = S.auth[o]; if(a){ delete body.pas; body.pin = a.pin; body.pic = a.pic; return api(body); }
+  return {ok:false, code:"PAS", error: pasUntuk(o) ? "Server lambat jawab. Tekan sekali lagi." : "Akaun kau tak boleh hantar untuk outlet ni. Masuk semula."};
+}
+function pinPautan(h){ el("pinAkaun").innerHTML = h; }
+function sfAkaun(){
+  const p = sf.pas; sfModal(esc(sf.nama), p.outlet===HQ ? "Kau masuk sebagai HQ. Semua outlet terbuka, dan nama kau masuk sebagai PIC dalam report." : `Kau masuk sebagai staff ${esc(PILIH[p.outlet]||p.outlet)}. Nama kau masuk sebagai PIC dalam report.`,
+    `<div class="row2"><button class="btn" type="button" onclick="closeModal('stafModal')">Tutup</button><button class="btn bahaya" type="button" onclick="closeModal('stafModal');sfKeluar();selectOutlet(cur)">Keluar</button></div>`);
+}
 
 async function drawStaf(r){
   if(!sf.token) return sf.mohon ? drawMohon(r) : isi(kepala("Staff","Markah sendiri, ranking dan rekod",{pilih:1,pendek:1})+`<div class="kotak kosong"><span class="kunci">${kunci}</span><p>Masuk untuk tengok markah kau. Kali pertama, daftar akaun dulu.</p><div class="row2"><button class="btn" type="button" onclick="sfDaftar()">Daftar</button><button class="btn utama" type="button" onclick="openPin()">Masuk</button></div></div>`);
@@ -1505,8 +1560,9 @@ function sfHenti(id){
 /* ---- Masuk & keluar ---- */
 function openPinStaf(){
   if(sf.token){ sfModal(esc(sf.nama)||"Staff", "Phone outlet yang dikongsi? Keluar bila dah siap tengok.", `<div class="row2"><button class="btn" type="button" onclick="closeModal('stafModal')">Batal</button><button class="btn bahaya" type="button" onclick="closeModal('stafModal');sfKeluar();go('saya')">Keluar</button></div>`); return; }
-  el("pinH").textContent = "Masuk PIN staff"; el("pinLbl").textContent = "Nama"; el("pinPic").placeholder = "Nama panggilan";
-  el("pinHint").textContent = ""; el("pinHint").innerHTML = `Belum ada akaun, atau lupa PIN? <button class="pau2" type="button" onclick="closeModal('pinModal');sfDaftar()">Daftar di sini</button>`; el("pinPic").value = sf.nama||""; el("pinInput").value = ""; el("pinErr").textContent = ""; show("pinModal");
+  pinStaf = true; pinPautan("");
+  el("pinH").textContent = "Masuk akaun staff"; el("pinLbl").textContent = "Nama"; el("pinPic").placeholder = "Nama panggilan";
+  el("pinHint").textContent = ""; el("pinHint").innerHTML = `Belum ada akaun, atau lupa PIN? <button class="pau2" type="button" onclick="closeModal('pinModal');if(cur!==STAF)selectOutlet(STAF);sfDaftar()">Daftar di sini</button>`; el("pinPic").value = sf.nama||""; el("pinInput").value = ""; el("pinErr").textContent = ""; show("pinModal");
 }
 async function submitPinStaf(){
   const nama = el("pinPic").value.trim(), pin = el("pinInput").value.trim(), err = el("pinErr"), b = el("pinGo");
@@ -1515,7 +1571,7 @@ async function submitPinStaf(){
   try{
     const r = await sfApi({action:"masuk", nama, pin}); if(!r.ok){ err.textContent = r.error || "Gagal"; return; }
     const d = await sfApi({action:"data", token:r.token}); if(!d.ok){ err.textContent = d.error || "Gagal"; return; }
-    sf = {token:r.token}; sfTerima(d); closeModal("pinModal"); toast("Hai "+sf.nama); if(cur===STAF) go(sfTabs()[0]);
+    sf = {token:r.token}; sfTerima(d); closeModal("pinModal"); toast("Hai "+sf.nama); if(cur===STAF) go(sfTabs()[0]); else if(cur && PIN_OK(cur)) draw(); else selectOutlet(sf.pas && PILIH[sf.pas.outlet] ? sf.pas.outlet : STAF); flushQueue();
   }catch(e){ err.textContent = "Tiada internet. Cuba lagi bila ada line."; }
   finally{ b.disabled = false; }
 }
@@ -1541,7 +1597,7 @@ let lastDay = todayStr();
 setInterval(()=>{ if(todayStr()!==lastDay){ lastDay=todayStr(); serverToday=null; if(!cur) return; if(outlet) fetchServerStatus(); draw(); } }, 60000);
 
 if(S.lastOutlet && PILIH[S.lastOutlet]) selectOutlet(S.lastOutlet, location.hash.slice(1)||"rekod"); else draw();
-flushQueue();
+sfCuba(); sfPas(); flushQueue();
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
