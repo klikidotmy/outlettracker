@@ -159,6 +159,23 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .dinding{grid-template-columns:repeat(3,1fr)}
 @media (min-width:900px){.dinding{grid-template-columns:repeat(6,1fr)}.hq{grid-template-columns:repeat(4,minmax(0,1fr))}.pilih{grid-template-columns:repeat(3,1fr)}.rk{grid-template-columns:120px 1fr 1fr}.modal-overlay{align-items:center}.modal{border-radius:24px}.duo{max-width:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---- Staff ---- */
+.jarak{margin-top:12px}.kpis{padding-inline:4px}.tiga{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.tiga>*+*{border-left:1px solid var(--garis)}.tiga.n1{grid-template-columns:1fr}.tiga.n2,.tiga.n4{grid-template-columns:1fr 1fr}
+.tiga.n4>:nth-child(3){border-left:0}.tiga.n4>:nth-child(n+3){border-top:1px solid var(--garis);margin-top:16px;padding-top:16px}
+.tiga .gl{width:86px;height:86px}.tiga.n1 .gl{width:112px;height:112px}.tiga .gl b{font-size:19px}:is(.tiga,.k5b) .off{stroke:var(--lembut)}:is(.tiga,.k5b) .good{stroke:var(--b-good)}:is(.tiga,.k5b) .warn{stroke:var(--b-warn)}:is(.tiga,.k5b) .bad{stroke:var(--b-bad)}:is(.tiga,.k5b) .jr{stroke:var(--teks)}
+.tiga .l{display:block;font-size:13px;font-weight:600;color:var(--teks2);line-height:1.3;white-space:nowrap}.tiga .ang b{font-size:20px}.tiga small{display:block;font-size:12.5px;color:var(--teks2);margin-top:5px}
+.fok .mk{margin-left:auto;text-align:right;font-size:17px;font-weight:700;white-space:nowrap}.fok .mk small{display:block;font-size:12.5px;font-weight:500;color:var(--teks2)}.fok .mk em{font-style:normal;color:var(--good)}
+.fok li>div{min-width:0}.fok .aku{background:var(--lembut);margin:0 -16px;padding-inline:16px}.fok .aku .kau{background:var(--latar)}.fok:has(.aku){overflow:hidden;padding-block:0}.fok .aku .no{background:var(--latar)}.fok .tiadab{padding:10px 0;font-size:14px}.fok .tunggu{margin-left:auto;white-space:nowrap}
+.fok .pilihn{margin-left:auto;flex:none;min-height:44px;padding:0 15px;border-radius:12px;background:var(--teks);color:var(--atas);font-size:14px;font-weight:600;white-space:nowrap}.fok .semua{margin:4px 0 10px}
+.k5b{display:flex;gap:18px;align-items:center}.k5b .gl{flex:none;width:104px;height:104px;margin:0}.k5b .gl b{font-size:23px}.k5b h2{font-size:18px;line-height:1.3}.k5b p{font-size:14px;color:var(--teks2);text-wrap:balance}.k5b p b{color:var(--teks)}
+.ub{padding:2px 12px 12px}.kpi5 .jln{background:var(--t-warn)}.kpi5 .jln b{color:var(--warn)}.juara1 .kpi5 li.jln b{color:#fff}
+.piala>svg.pg{width:122px;height:143px;top:20px;right:14px}.piala .pg~.bsr{margin-top:2px}
+.chips .bil{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin-left:4px;border-radius:99px;background:var(--tema);color:var(--atas);font-size:12px}
+.bar button{position:relative}.bar .bil{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--bad);color:var(--atas);font:700 11.5px/18px Inter;text-align:center}
+.pau2{color:var(--tema);font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:6px 0}#stafModal label small{font-weight:500;color:var(--teks2)}#stafModal .edit-grid input{text-align:left;background:var(--dasar)}#stafModal .nota{margin-top:16px}
+.tunggu1 h2{font-size:20px;color:var(--teks)}.tunggu1 .kod{display:block;margin:14px 0;font-size:46px;font-weight:700;line-height:1.1;letter-spacing:.08em;color:var(--tema)}.fok .rapat{margin-left:8px}.fok p b{font-weight:700}.amar{border-left:0;color:var(--teks)}.amar b{color:var(--warn)}
+.namas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.cara p{font-size:14px;color:var(--teks2);text-wrap:balance}.cara .cap{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.cara .cap span{padding:5px 11px;border-radius:9px;background:var(--lembut);color:var(--teks);font-weight:600;font-size:13.5px}
+@media (min-width:900px){.tiga.n4{grid-template-columns:repeat(4,1fr)}.tiga.n4>:nth-child(3){border-left:1px solid var(--garis)}.tiga.n4>:nth-child(n+3){border-top:0;margin-top:0;padding-top:0}}
 </style>
 </head>
 <body>
@@ -170,10 +187,15 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 <!-- PIN -->
 <div class="modal-overlay" id="pinModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="pinH">
   <h3 id="pinH">Masuk PIN outlet</h3><div class="hint" id="pinHint"></div>
-  <label for="pinPic">Nama PIC</label><input id="pinPic" autocomplete="name" placeholder="Nama penuh / panggilan" maxlength="40">
+  <label for="pinPic" id="pinLbl">Nama PIC</label><input id="pinPic" autocomplete="name" placeholder="Nama penuh / panggilan" maxlength="40">
   <label for="pinInput">PIN</label><input id="pinInput" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
   <div class="err" id="pinErr" role="alert"></div>
   <div class="modal-actions"><button class="btn" type="button" onclick="closeModal('pinModal')">Batal</button><button class="btn utama" type="button" id="pinGo" onclick="submitPin()">Sahkan</button></div>
+</div></div>
+
+<!-- STAFF -->
+<div class="modal-overlay" id="stafModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="sfH">
+  <h3 id="sfH"></h3><div class="hint" id="sfHint"></div><div id="sfBody"></div><div class="err" id="sfErr" role="alert"></div>
 </div></div>
 
 <!-- SUBMIT -->
@@ -316,25 +338,31 @@ if(!window.KLIKI_CONFIG){ try{ const c=JSON.parse(localStorage.getItem(CFG_KEY))
 function simpanConfig(){ const C=window.KLIKI_CONFIG; if(!C || C===window.__cfgSalinan) return;
   try{ localStorage.setItem(CFG_KEY, JSON.stringify({sheets:C.sheets, tabs:C.tabs, monthTabs:C.monthTabs, monthTabNames:C.monthTabNames, targets:{leadPlan:C.targets&&C.targets.leadPlan, outlet:C.targets&&C.targets.outlet}})); }catch(e){} }
 
+// Apps Script "KLIKI Staff API". Kosong = pilihan Staff tak keluar.
+const STAF_URL = "https://script.google.com/macros/s/AKfycbwoW8I8y84thCtTqYriSMhPylhhjP0mtN2lmAXw8L5DwhC_vsdJV9XF1fEJvvwaF2em/exec";
+
 /* ================= OUTLET & TAB ================= */
 // cur = kunci outlet atau HQ. outlet = null bila HQ (fungsi lama guna `outlet`).
 let cur = null, tab = "rekod";
+const STAF = "STAF"; // markah KPI individu, lihat staf.js
 const TABS = ["rekod","markah","juara","outlet"], el = id => document.getElementById(id);
-const PIN_OK = o => !SCRIPT_URL || !!(o===HQ ? S.hq : S.auth[o]);
+const PIN_OK = o => o===STAF ? !!sf.token : !SCRIPT_URL || !!(o===HQ ? S.hq : S.auth[o]);
 const ADA_PIN = () => !SCRIPT_URL || !!S.hq || Object.keys(S.auth).length>0; // Markah & Juara: PIN mana-mana outlet
 const PILIH = {AOR:"Alor Setar", SP:"Sungai Petani", PDG:"Pendang", KLL:"Kulim / Kelang Lama", CS:"Customer Service", HQ:"HQ · Admin"};
+if(STAF_URL) PILIH.STAF = "Staff · Markah saya";
+const tabKini = () => cur===STAF ? sfTabs() : TABS;
 const namaO = o => o===HQ ? "HQ" : NAMA[o];
 const ligaCur = () => cur && PLAN_KEY[cur] || null;
 
 function selectOutlet(o, t){
-  S.lastOutlet = o; save(); cur = o; outlet = o===HQ ? null : o; serverToday = null;
+  S.lastOutlet = o; save(); cur = o; outlet = OUTLETS[o] ? o : null; serverToday = null;
   el("pinBtn").hidden = false; el("bar").hidden = false;
   go(t || tab);
-  if(o!==HQ) fetchServerStatus();
-  if(!PIN_OK(o)) openPin();
+  if(outlet) fetchServerStatus();
+  if(!PIN_OK(o) && o!==STAF) openPin();
 }
 function go(t){
-  if(!TABS.includes(t)) t = "rekod";
+  if(!tabKini().includes(t)) t = tabKini()[0];
   tab = t; try{ history.replaceState(null, "", t==="rekod" ? location.pathname+location.search : "#"+t); }catch(e){}
   draw(); window.scrollTo(0,0);
 }
@@ -342,12 +370,14 @@ const TAB_IK = {rekod:["Rekod",'<circle cx="12" cy="12" r="8.5"/><path d="M12 8.
   markah:["Markah",'<path d="M4 20V11h5v9M9 20V5h6v15M15 20v-6h5v6M3 20h18"/>'], juara:["Juara",'<path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0zM7.500 6H4c0 3 1.500 4.800 4 5M16.500 6H20c0 3-1.500 4.800-4 5M12 14v3.500M8.500 20h7"/>'],
   outlet:["Outlet",'<path d="M4 9.500 5.500 4h13L20 9.500a2.700 2.700 0 0 1-5.300.6 2.700 2.700 0 0 1-5.400 0A2.700 2.700 0 0 1 4 9.500zM5.500 12.500V20h13v-7.500M10 20v-4.500h4V20"/>']};
 function drawBar(){
-  el("bar").innerHTML = TABS.map(t=>{ const [n,p]=TAB_IK[t==="rekod"&&cur===HQ ? "hq" : t]; return `<button type="button" onclick="go('${t}')"${t===tab?' aria-current="page"':""}>${S0(p)}<span>${n}</span></button>`; }).join("");
+  el("bar").style.gridTemplateColumns = cur===STAF ? `repeat(${tabKini().length},1fr)` : ""; el("bar").hidden = cur===STAF && !sf.token;
+  el("bar").innerHTML = tabKini().map(t=>{ const [n,p]=TAB_IK[t==="rekod"&&cur===HQ ? "hq" : t]; return `<button type="button" onclick="go('${t}')"${t===tab?' aria-current="page"':""}>${S0(p)}<span>${n}</span>${cur===STAF?sfBil(t):""}</button>`; }).join("");
 }
 let req = 0; // jawapan lambat untuk skrin lama dibuang
 function draw(){
   if(!cur) return drawPilih();
   const r = ++req; drawBar(); setSt("");
+  if(cur===STAF) return drawStaf(r);
   if(tab==="rekod") return cur===HQ ? drawHari(r) : drawRekod();
   if(tab==="markah") return drawMarkah(r);
   if(tab==="juara") return drawJuara(r);
@@ -360,8 +390,8 @@ const setData = (at, gagal) => setSt((gagal ? "Tiada internet" : "Data") + (at ?
 
 // corak kepala: kedudukan ikut markah sebenar hanya bila phone ni dah ada PIN
 function corak(){
-  const D = ADA_PIN() && mk(kiniKey());
-  const r = D ? susun(D).map(o=>({o, s:D.o[o].skor||0, layak:D.o[o].layak})) : [120,112,104,90].map((s,i)=>({o:LIGA[i], s, layak:i===0}));
+  const D = cur!==STAF && ADA_PIN() && mk(kiniKey()), S4 = cur===STAF && sf.data && Object.values(sf.data).pop();
+  const r = S4 && S4.d.ranking[0] && S4.d.ranking[0].jum ? S4.d.ranking.slice(0,4).map((x,i)=>({s:x.jum, layak:i===0})) : D ? susun(D).map(o=>({o, s:D.o[o].skor||0, layak:D.o[o].layak})) : [120,112,104,90].map((s,i)=>({o:LIGA[i], s, layak:i===0}));
   return `<svg class="corak" viewBox="150 8 208 122" preserveAspectRatio="xMaxYMid meet" aria-hidden="true" stroke="none">${trek(r,1)}</svg>`;
 }
 function kepala(t, p, o={}){
@@ -494,6 +524,8 @@ function submitReset(){ closeModal("resetModal"); setCounts(outlet,todayStr(),su
 
 /* ================= PIN ================= */
 function openPin(){
+  if(cur===STAF) return openPinStaf();
+  el("pinH").textContent = "Masuk PIN outlet"; el("pinLbl").textContent = "Nama PIC"; el("pinPic").placeholder = "Nama penuh / panggilan";
   const isHQ = cur===HQ;
   const a = (isHQ ? S.hq : S.auth[outlet]) || {};
   document.getElementById("pinHint").textContent = isHQ ? "PIN master HQ (marketing). Sekali sahaja untuk phone ini."
@@ -504,6 +536,7 @@ function openPin(){
   show("pinModal");
 }
 async function submitPin(){
+  if(cur===STAF) return submitPinStaf();
   const pic=document.getElementById("pinPic").value.trim(), pin=document.getElementById("pinInput").value.trim(), err=document.getElementById("pinErr");
   if(!pic){ err.textContent="Isi nama PIC."; return; }
   if(!pin){ err.textContent="Isi PIN."; return; }
@@ -598,7 +631,7 @@ async function flushQueue(){
   flushing=false; if(tab==="rekod") render(); else if(cur) draw();
 }
 window.addEventListener("online", flushQueue);
-document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ flushQueue(); if(!cur) return; if(cur!==HQ) fetchServerStatus(); if(tab==="rekod" && cur!==HQ) render(); else draw(); } });
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ flushQueue(); if(!cur) return; if(outlet) fetchServerStatus(); if(tab==="rekod" && cur!==HQ) render(); else draw(); } });
 
 /* ================= TELEGRAM ================= */
 function reportText(k, o, d){
@@ -1033,7 +1066,7 @@ function trek(r, mini){
     const d = xm>=bx || xe<=bx ? (xm>=bx ? `M${f(ex)} ${f(ey)}H${f(ax)}` : `M${f(ex)} ${f(ey)}A${R} ${R} 0 0 0 ${f(ax)} ${f(ay)}`) : `M${f(ex)} ${f(ey)}H${bx}A${R} ${R} 0 0 0 ${f(ax)} ${f(ay)}`;
     h+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${mini?7:22}" stroke-linecap="round"${mini?"":` stroke-opacity="${x.layak?1:.92}"`}/>`;
     if(mini){h+=`<circle cx="${f(ex)}" cy="${f(ey)}" r="9" fill="${c}"/>`;return;}
-    const tx=NAMA[x.o]+" "+x.s.toFixed(1);
+    const tx=(x.nm||NAMA[x.o])+" "+x.s.toFixed(1);
     atas += xe>=200 ? `<text x="${Math.max(bx-4,ax+2)}" y="${ey+4.3}" fill="#3A1107">${tx}</text>` : xe>=182 ? `<text x="${ex-19}" y="${ey+4.3}" text-anchor="end" fill="#3A1107">${tx}</text>`
       : `<text x="${ex+20}" y="${ey+4.3}" fill="#fff" style="paint-order:stroke;stroke:#8F3416;stroke-width:6px">${tx}</text>`;
     atas+=`<circle cx="${f(ex)}" cy="${f(ey)}" r="14" fill="#3A1107" stroke="${c}" stroke-width="2.5"/><text x="${f(ex)}" y="${(ey+4).toFixed(1)}" text-anchor="middle" fill="${c}" style="font-size:12px">${x.t}</text>`;
@@ -1244,6 +1277,234 @@ function lukisSemua(kp, key, live){
   isi(h+`<p class="kecil">TOTAL LEAD termasuk Customer Service. Target ikut outlet sahaja (Phone, Repair, CC), sebab Customer Service tiada target.${window.KLIKI_CONFIG?"":" Target tak dapat dimuat (tiada internet)."}</p>`);
 }
 
+/* ================= STAFF ================= */
+// Markah KPI individu. Backend sendiri (sheet private), data ditapis di server ikut siapa yang masuk.
+// STAF_URL kosong = pilihan Staff langsung tak keluar dalam app.
+const SF_KEY = "kliki_tracker_staf_v1", SF_NAMA = {KUL:"Kulim", AOR:"Alor Setar", SP:"Sungai Petani", PDG:"Pendang", HQ:"HQ"};
+let sf = {}; try{ sf = JSON.parse(localStorage.getItem(SF_KEY)) || {}; }catch(e){} // {token, nama, peranan, data:{bulan:{at,d}}} atau {mohon:{token,kod,nama,outlet}} semasa tunggu kelulusan
+const sfSave = () => { try{ localStorage.setItem(SF_KEY, JSON.stringify(sf)); }catch(e){} };
+let sfBulan = null, sfOutlet = null;
+const SF_TAB = {staf:["saya","ranking","hantaran"], pic:["saya","ranking","team","hantaran"], hq:["ranking","team","orang"]};
+const sfTabs = () => SF_TAB[sf.token && sf.peranan] || ["saya"];
+Object.assign(TAB_IK, {orang:["Staff",'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 19.500c.8-3.500 3.200-5 6.500-5s5.700 1.500 6.500 5M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14.900c2 .7 3.200 2.200 3.700 4.600"/>'], saya:["Saya",'<circle cx="12" cy="8" r="4"/><path d="M4.500 20c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/>'], ranking:["Ranking",TAB_IK.markah[1]], team:["Outlet",TAB_IK.outlet[1]], hantaran:["Rekod",'<path d="M8 6.500h12M8 12h12M8 17.500h12M4 6.500h.01M4 12h.01M4 17.500h.01"/>']});
+const SF_KPI = {review:"Google Review", customer:"Gambar", phone:"RAW Phone", repair:"RAW Repair", ba:"Before/After"};
+const SF_SATU = {review:"Google Review", customer:"gambar customer", phone:"RAW phone", repair:"RAW repair", ba:"before/after"};
+const SF_CAP = {review:"Review", customer:"GC", phone:"POV phone", repair:"POV repair", ba:"GBA"};
+
+async function sfApi(p){
+  const r = await fetch(STAF_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(p)});
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  return r.json();
+}
+function sfOutletNama(a){ (a||[]).forEach(([k,n])=>{ SF_NAMA[k] = n; }); }
+function sfTerima(d){
+  sfOutletNama(d.outlet);
+  sf.peranan = d.saya.peranan; sf.nama = d.saya.nama; sf.data = sf.data || {}; sf.data[d.bulan] = {at:Date.now(), d};
+  Object.keys(sf.data).sort().slice(0,-6).forEach(k=>delete sf.data[k]); sfSave();
+}
+Object.values(sf.data||{}).forEach(c=>sfOutletNama(c.d.outlet));
+// nombor pada tab: permohonan yang orang ni boleh luluskan
+const sfBil = t => { const c = sf.token && t===(sf.peranan==="hq" ? "orang" : "team") && Object.values(sf.data||{}).sort((a,b)=>b.at-a.at)[0], n = c ? (c.d.mohon||[]).filter(m=>m.boleh).length : 0; return n ? `<i class="bil">${n}</i>` : ""; };
+function sfKeluar(){ const t = sf.token; sf = {}; sfBulan = sfOutlet = null; sfSave(); if(t) sfApi({action:"keluar", token:t}).catch(()=>{}); }
+
+async function drawStaf(r){
+  if(!sf.token) return sf.mohon ? drawMohon(r) : isi(kepala("Staff","Markah sendiri, ranking dan rekod",{pilih:1,pendek:1})+`<div class="kotak kosong"><span class="kunci">${kunci}</span><p>Masuk untuk tengok markah kau. Kali pertama, daftar akaun dulu.</p><div class="row2"><button class="btn" type="button" onclick="sfDaftar()">Daftar</button><button class="btn utama" type="button" onclick="openPin()">Masuk</button></div></div>`);
+  const kini = kiniKey(), D = sf.data || {}, simpan = D[sfBulan || kini] || (!sfBulan && Object.values(D).filter(c=>c.d.bulan>=kini)[0]);
+  if(simpan) lukisStaf(simpan.d, simpan.at); else isi(kepala(esc(sf.nama)||"Staff","Memuat markah",{pilih:1,pendek:1})+muat("Memuat markah…"));
+  if(simpan && Date.now()-simpan.at < (tab==="orang"||tab==="team" ? 20000 : 3*60000)) return; // PIC dan HQ: permohonan baru cepat nampak
+  try{
+    const d = await sfApi({action:"data", token:sf.token, bulan:sfBulan||undefined}); if(r!==req) return;
+    if(!d.ok){ if(d.code==="MASUK"){ sfKeluar(); toast("Sila masuk semula"); go("saya"); openPin(); } else if(!simpan) isi(kepala("Staff","",{pilih:1,pendek:1})+muat(esc(d.error))); return; }
+    const lama = sf.peranan; sfTerima(d); if(lama!==sf.peranan) return go(tab); lukisStaf(d, Date.now()); drawBar();
+  }catch(e){ if(r!==req) return; if(simpan) setData(simpan.at,true); else isi(kepala("Staff","",{pilih:1,pendek:1})+muat("Tiada internet. Markah akan keluar bila ada line.")); }
+}
+function lukisStaf(d, at){
+  setData(at, false);
+  const y = window.scrollY; isi({saya:sfSaya, ranking:sfRanking, team:sfTeam, orang:sfOrang, hantaran:sfRekod}[tab](d)); if(y) window.scrollTo(0,y);
+  document.querySelectorAll("#isi .chips").forEach(c=>{ const b=c.querySelector("[aria-pressed=true]"); if(b) c.scrollLeft = b.offsetLeft-(c.clientWidth-b.offsetWidth)/2; });
+}
+// rentak: patut sampai mana hari ini. Bulan lepas = penuh, bulan belum mula = 0
+const sfHari = b => new Date(Number(b.slice(0,4)), Number(b.slice(5)), 0).getDate();
+const sfBaki = b => b<kiniKey() ? "Kurang " : "Lagi "; // bulan dah tamat: tiada lagi masa untuk kejar
+const sfPace = b => { const k = kiniKey(); return b<k ? 1 : b>k ? 0 : Number(todayStr().slice(8))/sfHari(b); };
+const sfSt = (p,pace) => p>=1 ? "good" : p>=pace ? "warn" : "bad";
+const sfBila = b => { const k = kiniKey(), s = bakiHari(); return (b.slice(0,4)===k.slice(0,4) ? blnNama(b) : blnPenuh(b))+(b>k ? ", belum mula" : b<k ? ", dah tamat" : s ? ", tinggal "+s+" hari" : ", hari terakhir"); };
+const sfMk = (v,h) => `<span class="mk">${h?`<em>${v}</em>`:v}</span>`;
+const sfBaris = (k,h,p,x) => `<li>${ikK(k)}<div><h3>${h}</h3><p>${p}</p></div>${x}</li>`;
+const sfTarikh = t => Number(t.slice(8))+" "+BLN3[Number(t.slice(5,7))-1];
+const sfUbin = (x,pace,b) => { const y = x.n>=x.t; return `<li class="${y?"ya":x.n/x.t>=pace?"jln":""}">${ikK(x.k)}${KPI_N[x.k][0]}<br>${KPI_N[x.k][1]}<b>${fmtN(x.n)}/${x.t}</b><em>${y?"Capai":sfBaki(b)+(x.t-x.n)}</em></li>`; };
+const sfUbinan = (a,pace,b) => `<ul class="kpi5" style="grid-template-columns:repeat(${Math.max(3,a.length)},minmax(0,1fr))">${a.map(x=>sfUbin(x,pace,b)).join("")}</ul>`;
+const sfPingat = n => `<svg class="pg" viewBox="0 0 100 114" aria-hidden="true"><path d="M26 0h18l14 40H40z" fill="#FFE9A8"/><path d="M74 0H56L42 40h18z" fill="#E9A21C"/><circle cx="50" cy="72" r="38" fill="#FFD25A"/><circle cx="50" cy="72" r="29" fill="#E9A21C"/><text x="50" y="${n>9?84:86}" text-anchor="middle" fill="#3A1107" style="font:700 ${n>9?32:38}px Inter">${n}</text></svg>`;
+function sfChips(d){
+  const a = []; let k = kiniKey()<d.mula ? d.mula : kiniKey(); while(k>=d.mula && a.length<6){ a.push(k); k = geser(k,-1); }
+  return a.length<2 ? "" : `<div class="chips" role="group" aria-label="Bulan">${a.map(k=>`<button type="button" onclick="sfPilihBulan('${k}')" aria-pressed="${k===d.bulan}">${BLN3[Number(k.slice(5))-1]}${k.slice(0,4)!==a[0].slice(0,4)?" "+k.slice(2,4):""}</button>`).join("")}</div>`;
+}
+function sfPilihBulan(k){ sfBulan = k; draw(); }
+
+/* ---- Saya ---- */
+function sfSaya(d){
+  const m = d.markah, pace = sfPace(d.bulan), i = d.ranking.findIndex(x=>x.aku)+1;
+  let h = kepala(esc(d.saya.nama), esc(d.saya.jawatan+" "+(SF_NAMA[d.saya.outlet]||d.saya.outlet)), {pilih:1});
+  if(!m) return h+sfChips(d)+muat("Tiada KPI untuk "+blnPenuh(d.bulan)+".");
+  h += `<section class="piala">${sfPingat(i)}<small>Markah ${blnNama(d.bulan)}</small><p class="bsr">${s1(m.jum)}</p><p>No. ${i} daripada ${d.ranking.length} staff</p><ul><li>KPI ${s1(m.mk)}</li><li>Bonus +${s1(m.mb)}</li></ul></section>`+sfChips(d);
+  if(d.bulan>kiniKey()) h += `<div class="nota">Markah mula dikira 1 ${blnPenuh(d.bulan)}.</div>`;
+  h += sek("KPI saya", pace<1&&pace>0 ? "Garis = patut sampai mana hari ini. Hijau cukup, kuning ikut rentak, merah lambat" : "")+
+    `<section class="kotak kpis"><div class="tiga n${m.kpi.length}">${m.kpi.map(x=>{ const p=x.n/x.t, c=sfSt(p,pace); return `<div>${cincin(p,c,pace||1)}<span class="l">${SF_KPI[x.k]}</span><p class="ang"><b>${fmtN(x.n)}</b> / ${x.t}</p><em class="pil ${c}">${p>=1?"Capai":sfBaki(d.bulan)+(x.t-x.n)}</em><small>${s1(x.m)} / ${x.p} markah</small></div>`; }).join("")}</div></section>`;
+  if(m.cap) h += `<section class="kotak k5b jarak">${cincin(m.cap.m/m.cap.p,sfSt(m.cap.m/m.cap.p,pace),pace||1)}<div><h2>Capaian outlet</h2><p><b>${s1(m.cap.m)}</b> daripada ${m.cap.p} markah, ikut kerja semua team</p></div></section>`;
+  h += sek("Bonus","Kerja lebih, tiada had")+`<section class="kotak fok">${m.bonus.length ? `<ul>${m.bonus.map(b=>sfBaris(b.k, b.n+" "+SF_SATU[b.k], b.milik ? "KPI "+esc(b.milik)+", kau yang buat" : "Lebih daripada sasaran "+m.kpi.find(x=>x.k===b.k).t, sfMk("+"+s1(b.m),1))).join("")}</ul>` : `<p class="tiadab">Belum ada. Bonus masuk bila kau lepas sasaran sendiri, atau buat KPI orang lain dalam team.</p>`}</section>`;
+  h += sek("Nilai setiap hantaran","Markah yang kau dapat untuk satu hantaran")+`<ul class="nilai">${m.kadar.slice().sort((a,b)=>b.m-a.m).map(x=>`<li>${ikK(x.k)}<span class="t"><b>+${x.m%1 && x.m<5 ? x.m.toFixed(2) : s1(x.m)}</b><em>1 ${SF_SATU[x.k]}</em></span></li>`).join("")}</ul>`;
+  return h;
+}
+
+/* ---- Ranking ---- */
+function sfRanking(d){
+  const R = d.ranking, a = R[0], m = d.markah, jw = x => esc(x.jawatan)+" "+esc(SF_NAMA[x.outlet]||x.outlet), nm = x => esc(x.nama)+(x.aku?'<em class="kau">Kau</em>':"");
+  let h = kepala("Ranking", sfBila(d.bulan), {corak:false})+`<div class="arena"><svg class="trek" viewBox="0 0 358 164" role="img" aria-label="Empat teratas: ${R.slice(0,4).map(x=>esc(x.nama)+" "+s1(x.jum)).join(", ")}">${trek(R.slice(0,4).map((x,i)=>({nm:x.nama, s:x.jum, layak:i===0&&x.jum>0, t:i+1})))}<text x="250" y="148" text-anchor="middle" fill="#fff">KPI penuh 100</text></svg><p>${d.bulan<kiniKey()?"Keputusan "+blnNama(d.bulan):"Empat teratas setakat ini"}. Lebih 100 datang dari bonus.</p></div>`+sfChips(d);
+  h += sek("Kedudukan","KPI campur bonus, semua outlet");
+  if(!a || !a.jum) h += `<div class="nota">Belum ada hantaran bulan ni. Semua mula dari kosong.</div>`;
+  const atas = a && a.jum>0;
+  if(atas) h += `<section class="kotak ms juara1"><div class="m1"><span class="no">1</span><div class="bt"><h3>${nm(a)}</h3><small>${jw(a)}</small></div><div class="skor"><b>${s1(a.jum)}</b><span>${a.mb ? s1(a.mk)+" + "+s1(a.mb)+" bonus" : "markah"}</span></div></div>${a.aku&&m ? sfUbinan(m.kpi,0,d.bulan) : ""}</section>`;
+  return h+`<section class="kotak fok jarak"><ul>${R.slice(atas?1:0).map((x,i)=>`<li${x.aku?' class="aku"':""}><span class="no">${i+(atas?2:1)}</span><div><h3>${nm(x)}</h3><p>${jw(x)}</p></div><span class="mk">${s1(x.jum)}${x.mb?`<small>${s1(x.mk)} <em>+${s1(x.mb)}</em></small>`:""}</span></li>`).join("")}</ul></section>`;
+}
+
+/* ---- Outlet (PIC, HQ) ---- */
+const sfPaut = id => { const [t,m] = id.split("-"); return /^\d+-\d+$/.test(id) ? `https://t.me/c/1993509443/${t}/${m}` : ""; };
+function sfTeam(d){
+  const os = (d.outlet||[]).map(o=>o[0]).filter(o=>d.team[o]); if(!os.includes(sfOutlet)) sfOutlet = os[0];
+  const o = sfOutlet, T = d.team[o], pace = sfPace(d.bulan), pic = T && T.staf.find(x=>x.cap), hq = d.saya.peranan==="hq";
+  if(!T) return kepala("Outlet", sfBila(d.bulan), {pendek:1})+muat("Tiada data outlet.");
+  let h = kepala(esc(SF_NAMA[o]||o), (pic?"PIC "+esc(pic.nama)+", ":"")+blnPenuh(d.bulan), {pendek:1});
+  if(hq) h += `<div class="chips" role="group" aria-label="Outlet">${os.map(k=>`<button type="button" onclick="sfOutlet='${esc(k)}';draw()" aria-pressed="${k===o}">${esc(SF_NAMA[k]||k)}${d.team[k].belum.length+d.team[k].semak.length?` <b class="bil">${d.team[k].belum.length+d.team[k].semak.length}</b>`:""}</button>`).join("")}</div>`;
+  h += sfChips(d)+`<section class="kotak k5b${hq||sfChips(d)?" jarak":""}">${cincin(T.cap/100,sfSt(T.cap/100,pace),pace||1)}<div><h2>Capaian outlet</h2><p>${pic?`${esc(pic.nama)} dapat <b>${s1(pic.cap.m)}</b> daripada ${pic.cap.p} markah PIC`:""}</p></div></section>
+    <section class="kotak ub jarak">${sfUbinan(T.kpi,pace,d.bulan)}</section>`;
+  if(!hq && d.mohon && d.mohon.length) h += sfMinta(d);
+  const nm = id => { const s=T.nama.find(x=>x.id===id); return s?esc(s.nama):"?"; };
+  if(T.belum.length) h += sek("Belum bernama","Pilih siapa yang buat supaya markah masuk")+`<section class="kotak fok"><ul>${T.belum.map(x=>sfBaris(x.k, x.n+" "+SF_SATU[x.k], sfTarikh(x.tarikh)+", "+x.masa+(x.sumber?"<br>"+esc(x.sumber):""), `<button class="pilihn" type="button" onclick="sfPilihNama('${esc(x.id)}')">Pilih nama</button>`)).join("")}</ul></section>`;
+  if(T.semak.length) h += sek("Review tunggu semakan","Tengok screenshot dulu, baru sahkan")+`<section class="kotak fok"><ul>${T.semak.map(x=>sfBaris("review", nm(x.staf)+", "+x.n+" review", sfTarikh(x.tarikh)+", "+x.masa, `<button class="pilihn" type="button" onclick="sfSemak('${esc(x.id)}')">Semak</button>`)).join("")}</ul>${T.semak.length>1?`<button class="btn penuh semua" type="button" onclick="sfSemakSemua()">Sahkan semua ${T.semak.length}</button>`:""}</section>`;
+  return h+sek("Team "+esc(SF_NAMA[o]||o))+`<div class="grid l">${T.staf.map(x=>`<section class="kotak ms"><div class="m1"><div class="bt"><h3>${esc(x.nama)}${x.id===d.saya.id?'<em class="kau">Kau</em>':""}</h3><small>${esc(x.jawatan)}</small></div><div class="skor"><b>${s1(x.jum)}</b><span>${x.mb?s1(x.mk)+" + "+s1(x.mb)+" bonus":"markah"}</span></div></div>${sfUbinan(x.kpi,pace,d.bulan)}</section>`).join("")}</div>`;
+}
+const sfKini = () => { const c = Object.values(sf.data||{}); return ((sfBulan && sf.data[sfBulan]) || c.filter(x=>x.d.bulan>=kiniKey())[0]).d; };
+function sfModal(t, hint, body){ el("sfH").textContent = t; el("sfHint").innerHTML = hint; el("sfBody").innerHTML = body; el("sfErr").textContent = ""; show("stafModal"); }
+const sfBuka = id => sfPaut(id) ? `<a class="btn penuh" href="${sfPaut(id)}" target="_blank" rel="noopener">Tengok dalam Telegram</a>` : "";
+function sfPilihNama(id){
+  const T = sfKini().team[sfOutlet], x = T.belum.find(z=>z.id===id); if(!x) return;
+  sfModal("Siapa yang buat?", `${x.n} ${SF_SATU[x.k]}, ${sfTarikh(x.tarikh)} ${x.masa}`, `<div class="namas">${T.nama.map(s=>`<button class="btn" type="button" onclick="sfTulis({action:'nama',id:'${esc(id)}',staf:'${esc(s.id)}'},'Masuk nama ${esc(s.nama)}')">${esc(s.nama)}</button>`).join("")}</div>${sfBuka(id)}`);
+}
+function sfSemak(id){
+  const T = sfKini().team[sfOutlet], x = T.semak.find(z=>z.id===id); if(!x) return;
+  sfModal("Semak review", `${esc(T.nama.find(s=>s.id===x.staf).nama)}, ${x.n} review, ${sfTarikh(x.tarikh)} ${x.masa}`, `${sfBuka(id)}<div class="row2"><button class="btn bahaya" type="button" onclick="sfTulis({action:'review',id:'${esc(id)}',sah:false},'Review ditolak')">Tolak</button><button class="btn utama" type="button" onclick="sfTulis({action:'review',id:'${esc(id)}',sah:true},'Review disahkan')">Sahkan</button></div>`);
+}
+function sfSemakSemua(){
+  const T = sfKini().team[sfOutlet], n = T.semak.reduce((a,x)=>a+x.n,0);
+  sfModal("Sahkan semua review", `${n} review akan masuk dalam markah. Pastikan semua screenshot dah ditengok.`, `<div class="row2"><button class="btn" type="button" onclick="closeModal('stafModal')">Batal</button><button class="btn utama" type="button" onclick="sfTulis({action:'review',id:sfKini().team[sfOutlet].semak.map(x=>x.id),sah:true},'${n} review disahkan')">Sahkan semua</button></div>`);
+}
+async function sfTulis(p, siap){
+  const b = [...el("sfBody").querySelectorAll("button")]; b.forEach(x=>x.disabled=true); el("sfErr").textContent = "Menyimpan…";
+  try{
+    const d = await sfApi(Object.assign({token:sf.token, bulan:sfKini().bulan}, p));
+    if(!d.ok){ el("sfErr").textContent = d.error || "Gagal"; return; }
+    if(/^(lulus|tukar|henti)$/.test(p.action)) sf.data = {}; // senarai staff berubah: bulan lain dimuat semula
+    sfTerima(d); closeModal("stafModal"); toast(siap); if(cur===STAF) draw();
+  }catch(e){ el("sfErr").textContent = "Tiada internet. Cuba lagi bila ada line."; }
+  finally{ b.forEach(x=>x.disabled=false); }
+}
+
+/* ---- Rekod ---- */
+function sfRekod(d){
+  const m = d.markah, R = d.rekod, n = {}; R.forEach(x=>{ if(!x.semak) n[x.k]=(n[x.k]||0)+x.n; });
+  const ks = Object.keys(SF_KPI).filter(k=>n[k] || (m && m.kpi.some(x=>x.k===k))), hari = [...new Set(R.map(x=>x.tarikh))], lb = {review:"Review",customer:"Gambar",phone:"Phone",repair:"Repair",ba:"Before/After"};
+  let h = kepala("Rekod", sfBila(d.bulan))+`<div class="panel" style="grid-template-columns:repeat(${ks.length||1},1fr)">${ks.map(k=>`<div><b>${n[k]||0}</b><span>${lb[k]}</span></div>`).join("")}</div>`+sfChips(d);
+  h += hari.map(t=>sek(prettyDate(t).replace(/ \d{4}$/,""))+`<section class="kotak fok"><ul>${R.filter(x=>x.tarikh===t).map(x=>sfBaris(x.k, x.n+" "+SF_SATU[x.k], x.masa+(x.milik?", bonus dari KPI "+esc(x.milik):""), x.semak ? '<em class="pil warn tunggu">Tunggu semakan</em>' : sfMk("+"+s1(x.m), !!x.milik))).join("")}</ul></section>`).join("");
+  if(!hari.length) h += muat("Belum ada hantaran untuk "+blnPenuh(d.bulan)+".");
+  const c = m ? m.kpi.map(x=>SF_CAP[x.k]+" - "+d.saya.nama) : [];
+  return h+sek("Ada yang tak masuk?","Rekod dikemas kini sekali sehari, sebelum tengah hari"+(d.kemas?". Terakhir "+sfTarikh(d.kemas.slice(0,10))+", "+d.kemas.slice(11):""))+`<section class="kotak cara"><p>Hantar guna akaun Telegram kau sendiri. Kalau guna akaun outlet, tulis nama dalam caption:</p><p class="cap">${c.map(x=>`<span>${esc(x)}</span>`).join("")}</p><p>Hantaran yang dah lepas, minta PIC pilih nama kau.</p></section>`;
+}
+
+/* ---- Daftar sendiri ---- */
+async function sfDaftar(){
+  sfModal("Daftar akaun staff", "Isi sekali sahaja. Lepas diluluskan, terus boleh masuk.", `<p class="hint">Memuat…</p>`);
+  let a = Object.entries(SF_NAMA).filter(x=>x[0]!=="HQ");
+  try{ const j = await sfApi({action:"borang"}); if(j.ok){ a = j.outlet; sfOutletNama(a); } }catch(e){}
+  if(!el("stafModal").classList.contains("show")) return;
+  el("sfBody").innerHTML = `<label for="dfO">Outlet</label><select id="dfO"><option value="">Pilih outlet</option>${a.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join("")}<option value="HQ">HQ</option></select>
+    <label for="dfN">Nama panggilan</label><input id="dfN" maxlength="20" autocomplete="nickname" autocapitalize="words" placeholder="Contoh: Danial">
+    <label for="dfT">Username Telegram <small>(kalau ada)</small></label><input id="dfT" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username">
+    <div class="edit-grid"><div><label for="dfP">Cipta PIN</label><input id="dfP" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="6 angka"></div><div><label for="dfP2">Ulang PIN</label><input id="dfP2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="6 angka"></div></div>
+    <div class="row2"><button class="btn" type="button" onclick="closeModal('stafModal')">Batal</button><button class="btn utama" type="button" onclick="sfHantarDaftar(this)">Daftar</button></div>`;
+}
+async function sfHantarDaftar(b){
+  const v = i => el(i).value.trim(), e = el("sfErr"), outlet = v("dfO"), nama = v("dfN"), pin = v("dfP");
+  if(!outlet){ e.textContent = "Pilih outlet."; return; } if(!nama){ e.textContent = "Isi nama panggilan."; return; }
+  if(!/^\d{6}$/.test(pin)){ e.textContent = "PIN mesti 6 angka."; return; } if(pin!==v("dfP2")){ e.textContent = "Dua PIN tu tak sama."; return; }
+  b.disabled = true; e.textContent = "Menghantar…";
+  try{
+    const j = await sfApi({action:"daftar", outlet, nama, telegram:v("dfT"), pin}); if(!j.ok){ e.textContent = j.error || "Gagal"; return; }
+    sf = {mohon:{token:j.token, kod:j.kod, nama:j.nama, outlet}}; sfSave(); closeModal("stafModal"); go("saya");
+  }catch(x){ e.textContent = "Tiada internet. Cuba lagi bila ada line."; }
+  finally{ b.disabled = false; }
+}
+// Skrin tunggu: semak sendiri setiap 20 saat selagi skrin ni terbuka.
+async function drawMohon(r){
+  const m = sf.mohon, siapa = m.outlet==="HQ" ? "admin HQ" : "PIC outlet kau";
+  isi(kepala(esc(m.nama), SF_NAMA[m.outlet]||m.outlet,{pilih:1,pendek:1})+`<section class="kotak kosong tunggu1"><h2>Tunggu kelulusan</h2><p>Tunjuk kod ni kepada ${siapa}. PIC baru atau staff baru, tunjuk kepada marketing.</p><b class="kod">${esc(m.kod)}</b><p>Skrin ni terbuka sendiri bila dah lulus.</p><div class="row2"><button class="btn" type="button" onclick="sfBatalMohon()">Orang lain</button><button class="btn utama" type="button" onclick="draw();toast('Menyemak…')">Semak</button></div></section>`);
+  try{
+    const d = await sfApi({action:"data", token:m.token}); if(r!==req || !sf.mohon) return;
+    if(d.ok){ sf = {token:m.token}; sfTerima(d); toast("Akaun dah lulus. Hai "+sf.nama); return go(sfTabs()[0]); }
+    if(d.code==="MASUK"){ sf = {}; sfSave(); draw(); sfModal("Tak diluluskan", "Permohonan tu ditolak atau dah lebih 14 hari. Tanya PIC, kemudian daftar semula.", `<div class="row2"><button class="btn" type="button" onclick="closeModal('stafModal')">Tutup</button><button class="btn utama" type="button" onclick="sfDaftar()">Daftar semula</button></div>`); return; }
+  }catch(e){ if(r!==req) return; setData(0,true); }
+  setTimeout(()=>{ if(r===req && cur===STAF && sf.mohon) draw(); }, 20000);
+}
+function sfBatalMohon(){ sfModal("Guna akaun lain?", "Permohonan kau kekal. Lepas lulus, masuk guna nama dan PIN yang kau cipta tadi.", `<div class="row2"><button class="btn" type="button" onclick="closeModal('stafModal')">Batal</button><button class="btn utama" type="button" onclick="sf={};sfSave();closeModal('stafModal');draw()">Teruskan</button></div>`); }
+
+/* ---- Kelulusan (PIC, HQ) dan urus staff (HQ) ---- */
+const sfBulanMula = d => { const b = kiniKey()<d.mula ? d.mula : kiniKey(); return [b,geser(b,1),geser(b,2)]; };
+const sfPilihan = (a,v) => a.map(([k,n])=>`<option value="${esc(k)}"${k===v?" selected":""}>${esc(n)}</option>`).join("");
+const sfTempat = (d,o,j,b) => `<div class="edit-grid"><div><label for="uO">Outlet</label><select id="uO">${sfPilihan((d.outlet||[]).concat([["HQ","HQ"]]),o)}</select></div><div><label for="uJ">Jawatan</label><select id="uJ">${sfPilihan(d.urus.jawatan.concat("HQ").map(x=>[x,x]),j)}</select></div></div><label for="uB">Mula kira</label><select id="uB">${sfPilihan(sfBulanMula(d).map(k=>[k,blnPenuh(k)]),b)}</select>`;
+function sfMinta(d){
+  return sek("Minta masuk","Padankan kod dengan skrin phone dia")+`<section class="kotak fok"><ul>${d.mohon.map(m=>`<li><div><h3>${esc(m.nama)}</h3><p>${m.padan ? (m.padan.ada?"Minta PIN baru":esc(m.padan.jawatan)+" "+esc(SF_NAMA[m.outlet]||m.outlet)) : "Tiada dalam senarai "+esc(SF_NAMA[m.outlet]||m.outlet)}<br>Kod <b>${esc(m.kod)}</b>, ${sfTarikh(m.masa.slice(0,10))} ${m.masa.slice(11)}</p></div>${m.boleh?`<button class="pilihn" type="button" onclick="sfMohon('${esc(m.rid)}')">Semak</button>`:'<em class="pil warn tunggu">Tunggu HQ</em>'}</li>`).join("")}</ul></section>`;
+}
+function sfMohon(rid){
+  const d = sfKini(), m = d.mohon.find(x=>x.rid===rid), hq = d.saya.peranan==="hq"; if(!m) return;
+  const p = m.padan, tg = m.tg ? `<br>Telegram @${esc(m.tg)}` : "";
+  sfModal(esc(m.nama)+", kod "+esc(m.kod), `Luluskan hanya kalau kod ni sama dengan skrin phone dia.${tg}`, `${hq?`<label for="uS">Siapa ni?</label><select id="uS" onchange="el('uBaru').hidden=!!this.value"><option value="">Staff baru</option>${d.urus.orang.filter(s=>!s.henti).map(s=>`<option value="${esc(s.id)}"${p&&p.id===s.id?" selected":""}>${esc(s.nama)}, ${esc(s.jawatan)} ${esc(SF_NAMA[s.outlet]||s.outlet)}</option>`).join("")}</select>
+    <div id="uBaru"${p?" hidden":""}><label for="uN">Nama</label><input id="uN" maxlength="20" value="${esc(m.nama)}">${sfTempat(d,m.outlet,m.outlet==="HQ"?"HQ":"SA",sfBulanMula(d)[kiniKey()<d.mula?0:1])}<p class="hint">Sasaran KPI masuk sendiri ikut jawatan. Masuk tengah bulan, elok kira bulan depan.</p></div>`:""}
+    ${p&&p.ada?`<p class="nota">Dia dah ada akaun. Kalau lulus, PIN lama dan phone lama tak boleh guna.</p>`:""}<div class="row2"><button class="btn bahaya" type="button" onclick="sfTulis({action:'lulus',rid:'${esc(rid)}',sah:false},'Permohonan ditolak')">Tolak</button><button class="btn utama" type="button" onclick="sfLulus('${esc(rid)}')">Luluskan</button></div>`);
+}
+const sfIsi = () => ({outlet:el("uO").value, jawatan:el("uJ").value, dari:el("uB").value});
+function sfLulus(rid){ const s = el("uS"); sfTulis(Object.assign({action:"lulus", rid, sah:true}, s && (s.value ? {staf:s.value} : Object.assign({nama:el("uN").value}, sfIsi()))), "Akaun diluluskan"); }
+function sfOrang(d){
+  const U = d.urus, O = (d.outlet||[]).concat([["HQ","HQ"]]), n = U.orang.filter(s=>s.outlet!=="HQ"&&!s.henti), ada = n.filter(s=>s.ada).length;
+  let h = kepala("Staff", `${ada}/${n.length} dah ada akaun`, {pendek:1});
+  if(d.mohon.length) h += sfMinta(d);
+  h += U.amaran.map(a=>`<div class="nota amar"><b>${esc(SF_NAMA[a.outlet]||a.outlet)}, mulai ${blnPenuh(a.bulan)}</b><br>${a.kosong?"Tiada staff aktif.":[a.pic?(a.pic>1?"Ada "+a.pic+" PIC.":""):"Tiada PIC.", a.kpi.length?"Tiada siapa pegang "+a.kpi.map(k=>SF_KPI[k]).join(", ")+".":""].filter(Boolean).join(" ")}</div>`).join("");
+  return h+O.map(([k,nm])=>{ const S = U.orang.filter(s=>s.outlet===k); return S.length ? sek(esc(nm))+`<section class="kotak fok"><ul>${S.map(s=>`<li><div><h3>${esc(s.nama)}${s.id===d.saya.id?'<em class="kau">Kau</em>':""}</h3><p>${esc(s.jawatan)}${s.henti?", dah berhenti":s.nanti?`<br>${blnPenuh(s.nanti.dari)}: ${esc(s.nanti.jawatan)} ${esc(SF_NAMA[s.nanti.outlet]||s.nanti.outlet)}`:s.dari>kiniKey()&&s.dari>d.mula?", mula "+blnPenuh(s.dari):""}${s.tg?"<br>@"+esc(s.tg):""}</p></div>${s.henti?"":`${s.ada?"":'<em class="pil warn tunggu">Belum daftar</em>'}${s.id===d.saya.id?"":`<button class="pilihn${s.ada?"":" rapat"}" type="button" onclick="sfUrus('${esc(s.id)}')">Urus</button>`}`}</li>`).join("")}</ul></section>` : ""; }).join("");
+}
+function sfUrus(id){
+  const d = sfKini(), s = d.urus.orang.find(x=>x.id===id), k = s && (s.nanti||s); if(!s) return;
+  sfModal(esc(s.nama), "Tukar outlet atau jawatan. Bulan lama kekal ikut outlet dan sasaran lama.", `${sfTempat(d,k.outlet,k.jawatan,sfBulanMula(d)[kiniKey()<d.mula?0:1])}<button class="btn utama penuh" type="button" onclick="sfTulis(Object.assign({action:'tukar',staf:'${esc(id)}'},sfIsi()),'Perubahan disimpan')">Simpan perubahan</button><button class="pautan" type="button" onclick="sfHenti('${esc(id)}')">${esc(s.nama)} dah berhenti</button>`);
+}
+function sfHenti(id){
+  const s = sfKini().urus.orang.find(x=>x.id===id), b = kiniKey(); if(!s) return;
+  sfModal(esc(s.nama)+" berhenti?", `Dia terus terkeluar dari semua phone. Markah sampai akhir ${blnPenuh(b)} kekal, dan nama dia hilang dari ranking bulan depan.`, `<div class="row2"><button class="btn" type="button" onclick="sfUrus('${esc(id)}')">Batal</button><button class="btn bahaya" type="button" onclick="sfTulis({action:'henti',staf:'${esc(id)}'},'${esc(s.nama)} dah dihentikan')">Ya, berhenti</button></div>`);
+}
+
+/* ---- Masuk & keluar ---- */
+function openPinStaf(){
+  if(sf.token){ sfModal(esc(sf.nama)||"Staff", "Phone outlet yang dikongsi? Keluar bila dah siap tengok.", `<div class="row2"><button class="btn" type="button" onclick="closeModal('stafModal')">Batal</button><button class="btn bahaya" type="button" onclick="closeModal('stafModal');sfKeluar();go('saya')">Keluar</button></div>`); return; }
+  el("pinH").textContent = "Masuk PIN staff"; el("pinLbl").textContent = "Nama"; el("pinPic").placeholder = "Nama panggilan";
+  el("pinHint").textContent = ""; el("pinHint").innerHTML = `Belum ada akaun, atau lupa PIN? <button class="pau2" type="button" onclick="closeModal('pinModal');sfDaftar()">Daftar di sini</button>`; el("pinPic").value = sf.nama||""; el("pinInput").value = ""; el("pinErr").textContent = ""; show("pinModal");
+}
+async function submitPinStaf(){
+  const nama = el("pinPic").value.trim(), pin = el("pinInput").value.trim(), err = el("pinErr"), b = el("pinGo");
+  if(!nama){ err.textContent = "Isi nama."; return; } if(!pin){ err.textContent = "Isi PIN."; return; }
+  b.disabled = true; err.textContent = "Menyemak…";
+  try{
+    const r = await sfApi({action:"masuk", nama, pin}); if(!r.ok){ err.textContent = r.error || "Gagal"; return; }
+    const d = await sfApi({action:"data", token:r.token}); if(!d.ok){ err.textContent = d.error || "Gagal"; return; }
+    sf = {token:r.token}; sfTerima(d); closeModal("pinModal"); toast("Hai "+sf.nama); if(cur===STAF) go(sfTabs()[0]);
+  }catch(e){ err.textContent = "Tiada internet. Cuba lagi bila ada line."; }
+  finally{ b.disabled = false; }
+}
 /* ================= UI UTIL ================= */
 function show(id){
   if(id==="submitModal") { const satu=!!outlet && !kindsOf(outlet).includes("walkin"); el("tgWalkin").classList.toggle("hidden",satu); el("tgRow").style.gridTemplateColumns = satu ? "1fr" : ""; }
@@ -1263,9 +1524,9 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape") document.querySel
 
 /* tukar hari tanpa tutup app */
 let lastDay = todayStr();
-setInterval(()=>{ if(todayStr()!==lastDay){ lastDay=todayStr(); serverToday=null; if(!cur) return; if(cur!==HQ) fetchServerStatus(); draw(); } }, 60000);
+setInterval(()=>{ if(todayStr()!==lastDay){ lastDay=todayStr(); serverToday=null; if(!cur) return; if(outlet) fetchServerStatus(); draw(); } }, 60000);
 
-if(S.lastOutlet && (OUTLETS[S.lastOutlet] || S.lastOutlet===HQ)) selectOutlet(S.lastOutlet, location.hash.slice(1)||"rekod"); else draw();
+if(S.lastOutlet && PILIH[S.lastOutlet]) selectOutlet(S.lastOutlet, location.hash.slice(1)||"rekod"); else draw();
 flushQueue();
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
