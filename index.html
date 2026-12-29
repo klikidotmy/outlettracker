@@ -404,11 +404,11 @@ function kepala(t, p, o={}){
 }
 const sek = (t,p="") => `<div class="sek"><h2>${t}</h2>${p?`<p>${p}</p>`:""}</div>`;
 const muat = t => `<div class="kotak kosong">${t}</div>`;
-const kadKunci = t => `<div class="kotak kosong"><span class="kunci">${kunci}</span><p>${t}</p><button class="btn utama" type="button" onclick="openPin()">Masuk PIN</button></div>`;
+const kadKunci = t => `<div class="kotak kosong"><span class="kunci">${kunci}</span><p>${t}</p><button class="btn utama" type="button" onclick="openPin()">Masuk</button></div>`;
 const tarikhPendek = s => prettyDate(s).replace(/ \d{4}$/,"");
 function drawPilih(){
   el("bar").hidden = true; el("pinBtn").hidden = true; setSt("");
-  isi(kepala("Pilih outlet","App akan ingat pilihan kau",{pendek:1})+(S.satu && !sf.token && !sf.mohon ? `<div class="akaun1"><button class="btn utama penuh" type="button" onclick="openPinStaf()">Masuk akaun staff</button><p>Terus ke outlet kau. Atau pilih outlet dan guna PIN outlet.</p></div>` : "")+`<div class="pilih">${Object.keys(PILIH).map(k=>`<button type="button" onclick="selectOutlet('${k}')"><span>${PILIH[k]}</span>${cev}</button>`).join("")}</div>`);
+  isi(kepala("Pilih outlet","App akan ingat pilihan kau",{pendek:1})+(S.satu && !sf.token && !sf.mohon ? `<div class="akaun1"><button class="btn utama penuh" type="button" onclick="openPinStaf()">Masuk akaun staff</button><p>Isi sekali sahaja. Tracker dan markah kau terus terbuka.</p></div>` : "")+`<div class="pilih">${Object.keys(PILIH).map(k=>`<button type="button" onclick="selectOutlet('${k}')"><span>${PILIH[k]}</span>${cev}</button>`).join("")}</div>`);
 }
 
 /* ---- pemilih bulan: 6 bulan terakhir, sama untuk Outlet, Markah dan HQ ---- */
@@ -527,9 +527,10 @@ function openReset(){ closeModal("subtractModal"); el("resetHint").textContent="
 function submitReset(){ closeModal("resetModal"); setCounts(outlet,todayStr(),subKind,zero()); render(); toast("Direset"); }
 
 /* ================= PIN ================= */
-function openPin(){
+function openPin(guna){
   if(cur===STAF) return openPinStaf();
   if(pasUntuk(cur)) return sfAkaun();
+  if(guna!==1 && utamaAkaun()) return openPinStaf();
   pinStaf = false; pinPautan(sf.token || !S.satu ? "" : `Ada akaun Staff? <button class="pau2" type="button" onclick="openPinStaf()">Masuk guna nama dan PIN kau</button>`);
   el("pinH").textContent = "Masuk PIN outlet"; el("pinLbl").textContent = "Nama PIC"; el("pinPic").placeholder = "Nama penuh / panggilan";
   const isHQ = cur===HQ;
@@ -1085,7 +1086,7 @@ function trek(r, mini){
 const KPI_N = {customer:["Gambar","Customer"], ba:["Before","After"], phone:["RAW","Phone"], repair:["RAW","Repair"], review:["Google","Review"]};
 const s1 = n => (Number(n)||0).toFixed(1);
 async function drawMarkah(r){
-  if(!ADA_PIN()){ isi(kepala("Markah","Semua cawangan",{corak:false,pendek:1})+kadKunci("Markah untuk staf KLIKI sahaja. Masuk PIN outlet kau dulu.")); return; }
+  if(!ADA_PIN()){ isi(kepala("Markah","Semua cawangan",{corak:false,pendek:1})+kadKunci("Markah untuk staf KLIKI sahaja. Masuk dulu untuk tengok.")); return; }
   if(!mMonth) mMonth = kiniKey();
   const key = mMonth; lukisMarkah(key, true);
   await loadTab(key); if(r!==req) return; lukisMarkah(key);
@@ -1114,7 +1115,7 @@ function lukisMarkah(key, awal){
 /* ================= SKRIN JUARA ================= */
 const mahkota = '<path d="M2.5 7.5 7.500 11 12 3.500 16.500 11l5-3.500L19.500 18h-15z"/><rect class="r" x="4.500" y="19.200" width="15" height="2.600" rx="1"/>', berlian = '<path d="M6 3h12l4.500 6.500L12 22 1.500 9.500z"/><path class="g" d="M8 9.500h8L12 17z"/>';
 async function drawJuara(r){
-  if(!ADA_PIN()){ isi(kepala("Juara","Anugerah setiap bulan",{corak:false,pendek:1})+kadKunci("Juara untuk staf KLIKI sahaja. Masuk PIN outlet kau dulu.")); return; }
+  if(!ADA_PIN()){ isi(kepala("Juara","Anugerah setiap bulan",{corak:false,pendek:1})+kadKunci("Juara untuk staf KLIKI sahaja. Masuk dulu untuk tengok.")); return; }
   const k0 = kiniKey(), bl = [0,1,2,3,4,5].map(i=>geser(k0,-i)); lukisJuara(bl, true);
   await Promise.all(bl.map(loadTab)); if(r!==req) return; lukisJuara(bl);
 }
@@ -1184,7 +1185,7 @@ function berturut(o, rows){
 let bukaHarian = false;
 async function drawOutlet(r){
   const o = outlet, key = mMonth || (mMonth = kiniKey());
-  if(!PIN_OK(o)){ isi(kepala(namaO(o), blnPenuh(key), {pilih:1,pendek:1})+kadKunci("Angka "+namaO(o)+" untuk staf outlet ni sahaja. Masuk PIN dulu.")); return; }
+  if(!PIN_OK(o)){ isi(kepala(namaO(o), blnPenuh(key), {pilih:1,pendek:1})+kadKunci("Angka "+namaO(o)+" untuk staf outlet ni sahaja. Masuk dulu.")); return; }
   const needM = (key+"-01") < startOf(o), needL = (key+"-31") >= START_DATE;
   const c = liveCache["ALL|"+key];
   if(needL && !c || needM && !mirror) isi(kepala(namaO(o), blnPenuh(key), {pilih:1,pendek:1})+chips()+muat("Memuat "+blnPenuh(key)+"…")); else lukisOutlet(o,key,c||{rows:[],ok:true});
@@ -1235,7 +1236,7 @@ function lukisOutlet(o, key, live){
 /* ================= HQ ================= */
 async function drawHari(r){
   const d = todayStr(), kp = kepala("Hari ini","HQ, "+tarikhPendek(d),{pilih:1});
-  if(!PIN_OK(HQ)){ isi(kepala("Hari ini","HQ, "+tarikhPendek(d),{pilih:1,pendek:1})+kadKunci("Paparan HQ untuk admin sahaja. Masuk PIN master dulu.")); return; }
+  if(!PIN_OK(HQ)){ isi(kepala("Hari ini","HQ, "+tarikhPendek(d),{pilih:1,pendek:1})+kadKunci("Paparan HQ untuk admin sahaja. Masuk dulu untuk tengok.")); return; }
   const key = kiniKey(), c = liveCache["ALL|"+key];
   if(c) lukisHari(kp,c); else isi(kepala("Hari ini","HQ, "+tarikhPendek(d),{pilih:1,pendek:1})+muat("Memuat semua outlet…"));
   // hari pertama bulan: hari operasi sebelum ini ada dalam bulan lepas
@@ -1263,7 +1264,7 @@ function lukisHari(kp, live){
 // Semua outlet sebulan: jumlah company + setiap outlet lawan target
 async function drawSemua(r){
   const key = mMonth || (mMonth = kiniKey()), kp = kepala("Semua outlet", blnPenuh(key), {pilih:1});
-  if(!PIN_OK(HQ)){ isi(kepala("Semua outlet", blnPenuh(key), {pilih:1,pendek:1})+kadKunci("Paparan HQ untuk admin sahaja. Masuk PIN master dulu.")); return; }
+  if(!PIN_OK(HQ)){ isi(kepala("Semua outlet", blnPenuh(key), {pilih:1,pendek:1})+kadKunci("Paparan HQ untuk admin sahaja. Masuk dulu untuk tengok.")); return; }
   const needM = Object.keys(OUTLETS).some(o=>(key+"-01")<startOf(o)), needL = (key+"-31")>=START_DATE, c = liveCache["ALL|"+key];
   if((!needL||c) && (!needM||mirror)) lukisSemua(kp,key,c||{rows:[],ok:true}); else isi(kepala("Semua outlet", blnPenuh(key), {pilih:1,pendek:1})+chips()+muat("Memuat semua outlet…"));
   const [ , live] = await Promise.all([needM ? loadMirror() : null, needL ? loadLive(null,key) : {rows:[],ok:true}]);
@@ -1324,6 +1325,8 @@ function sfKeluar(){ const t = sf.token; sf = {}; sfBulan = sfOutlet = null; sfS
 // Server Staff beri pas yang sah 24 jam, server tracker terima pas tu macam PIN outlet. HQ dapat semua outlet.
 // Pas diperbaharui bila tinggal 18 jam, jadi staff yang berhenti atau pindah hilang akses paling lama sehari.
 let pinStaf = false, pasJalan = null;
+// Phone sendiri: akaun staff ialah login utama, sekali isi buka tracker dan markah. PIN outlet (openPin(1)) untuk phone kedai, CS dan yang belum daftar.
+const utamaAkaun = () => S.satu && !sf.token && !sf.mohon && cur && cur!==STAF && cur!=="CS" && !akses(cur);
 const pasUntuk = o => S.satu && o!==STAF && sf.token && sf.pas && (sf.pas.outlet===o || sf.pas.outlet===HQ) ? sf.pas : null;
 const akses = o => { const p = pasUntuk(o); return p ? {pas:p.t, pic:p.nama} : (o===HQ ? S.hq : S.auth[o]) || null; };
 // Suis: satu login hidup hanya bila server tracker dah faham pas. Server lama jawab kod PIN, server baru jawab kod PAS.
@@ -1333,6 +1336,7 @@ async function sfCuba(){
     const r = await api({action:"login", outlet:"SP", pas:"x"}); if(r.code!=="PAS") return;
     S.satu = true; save();
     if(!cur) draw(); else if(cur!==STAF && pasUntuk(cur)){ closeModal("pinModal"); draw(); }
+    else if(utamaAkaun() && el("pinModal").classList.contains("show") && !el("pinInput").value && !el("pinModal").contains(document.activeElement)) openPin(); // kotak PIN outlet dah terbuka sebelum server jawab
   }catch(e){}
 }
 function sfPas(paksa){
@@ -1560,7 +1564,7 @@ function sfHenti(id){
 /* ---- Masuk & keluar ---- */
 function openPinStaf(){
   if(sf.token){ sfModal(esc(sf.nama)||"Staff", "Phone outlet yang dikongsi? Keluar bila dah siap tengok.", `<div class="row2"><button class="btn" type="button" onclick="closeModal('stafModal')">Batal</button><button class="btn bahaya" type="button" onclick="closeModal('stafModal');sfKeluar();go('saya')">Keluar</button></div>`); return; }
-  pinStaf = true; pinPautan("");
+  pinStaf = true; pinPautan(utamaAkaun() ? `Phone kedai? <button class="pau2" type="button" onclick="openPin(1)">Guna PIN outlet</button>` : "");
   el("pinH").textContent = "Masuk akaun staff"; el("pinLbl").textContent = "Nama"; el("pinPic").placeholder = "Nama panggilan";
   el("pinHint").textContent = ""; el("pinHint").innerHTML = `Belum ada akaun, atau lupa PIN? <button class="pau2" type="button" onclick="closeModal('pinModal');if(cur!==STAF)selectOutlet(STAF);sfDaftar()">Daftar di sini</button>`; el("pinPic").value = sf.nama||""; el("pinInput").value = ""; el("pinErr").textContent = ""; show("pinModal");
 }
