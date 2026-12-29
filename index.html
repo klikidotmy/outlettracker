@@ -181,6 +181,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .akaun1{margin:0 0 18px}.akaun1 p{margin:10px 2px 0;font-size:14px;color:var(--teks2);text-wrap:balance}#pinAkaun:empty{display:none}
 #tukarBtn{position:relative;flex:none;margin-left:12px;height:34px;padding:0 14px;border-radius:17px;background:rgba(255,255,255,.16);color:var(--k-teks);font-size:14px;font-weight:600;white-space:nowrap}#tukarBtn::after{content:"";position:absolute;inset:-6px -4px}#tukarBtn[hidden]{display:none}
 .kepala .nama{flex:none}.status-line{min-width:0;padding-left:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tugas .tik{margin-left:auto;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid var(--garis);color:transparent}.tugas .tik svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.tugas .tik[aria-pressed=true]{background:var(--b-good);border-color:var(--b-good);color:#fff}.tugas .dah h3{color:var(--teks2)}
+.tugas1 h3{font-size:16px}.tugas1 p{margin-top:2px;font-size:14px;color:var(--teks2)}.tugas1+.kecil,.tugas+.kecil,.kecil+.kecil{margin-top:8px}
 </style>
 </head>
 <body>
@@ -1418,6 +1420,36 @@ function sfChips(d){
 }
 function sfPilihBulan(k){ sfBulan = k; draw(); }
 
+/* ---- Hari ini: kerja yang patut siap hari ini supaya KPI capai hujung bulan ---- */
+// Kira ikut hari outlet buka. Baki lebih banyak daripada hari: bahagi rata, bundar ke atas. Baki sedikit (contoh 2 RAW sebulan): satu sahaja bila dah sampai giliran.
+// Hantaran yang tunggu semakan dikira dah hantar. Rekod Telegram masuk sekali sehari, jadi staff boleh tanda sendiri untuk hari ini.
+function sfTugas(d, hari){
+  const b = d.bulan, o = {KUL:"KLL"}[d.saya.outlet] || d.saya.outlet, tutup = t => !!OUTLETS[o] && isClosed(o,t);
+  const buka = Array.from({length:sfHari(b)}, (_,i)=>b+"-"+pad2(i+1)).filter(t=>!tutup(t)), lalu = buka.filter(t=>t<=hari).length, tinggal = buka.filter(t=>t>=hari).length;
+  return {tutup:tutup(hari), tinggal, a:d.markah.kpi.map(x=>{
+    const R = d.rekod.filter(r=>r.k===x.k), jum = f => R.filter(f).reduce((s,r)=>s+r.n,0);
+    const n = x.n+jum(r=>r.semak), ini = jum(r=>r.tarikh===hari), baki = x.t-(n-ini), patut = i => Math.round(x.t*i/buka.length);
+    const kuota = baki<=0 || !tinggal ? 0 : baki>tinggal ? Math.ceil(baki/tinggal) : n-ini<patut(lalu) ? 1 : 0;
+    const seterus = n<x.t && !kuota ? buka.find((t,i)=>t>hari && patut(i+1)>n) : null;
+    return {k:x.k, tunggu:jum(r=>r.semak), lagi:Math.max(0,x.t-n), kuota, ini, perlu:Math.max(0,kuota-ini), seterus};
+  })};
+}
+const sfTanda = () => sf.tanda && sf.tanda.t===todayStr() ? sf.tanda.k : [];
+function sfTandaTukar(k){ const a = sfTanda(); sf.tanda = {t:todayStr(), k:a.includes(k) ? a.filter(x=>x!==k) : [...a,k]}; sfSave(); lukisStaf(sfKini(), (sf.data[sfKini().bulan]||{}).at); }
+function sfHariIni(d){
+  if(d.bulan!==kiniKey() || d.bulan<d.mula) return "";
+  const T = sfTugas(d, todayStr()), beres = T.a.every(x=>!x.lagi), A = T.a.filter(x=>x.kuota), ok = sfTanda(), siap = x => !x.perlu || ok.includes(x.k), S = T.a.filter(x=>x.seterus);
+  const kemas = d.kemas ? "Kiraan setakat "+sfTarikh(d.kemas.slice(0,10))+", "+d.kemas.slice(11)+". Hantaran lepas tu masuk dalam kiraan seterusnya." : "";
+  let h = sek("Hari ini", beres ? "" : T.tutup ? "Outlet tutup" : A.length ? A.filter(siap).length+" daripada "+A.length+" siap" : "");
+  const W = T.a.filter(x=>x.tunggu), tunggu = W.length ? `<p class="kecil">${W.map(x=>`${x.tunggu} ${SF_SATU[x.k]}`).join(", ")} tunggu semakan. Markah masuk bila dah disemak.</p>` : "";
+  if(beres) return h+(W.length ? `<section class="kotak tugas1"><h3>Semua dah dihantar</h3><p>Tunggu semakan sahaja.</p></section>${tunggu}` : `<section class="kotak tugas1"><h3>Semua KPI dah capai</h3><p>Hantaran seterusnya jadi bonus.</p></section>`);
+  if(T.tutup) return h+`<section class="kotak tugas1"><h3>Tiada kerja hari ini</h3><p>Tinggal ${T.tinggal} hari buka bulan ni.</p></section>`;
+  h += A.length ? `<section class="kotak fok tugas"><ul>${A.map(x=>{ const y = siap(x), r = !x.perlu; return `<li class="${y?"dah":""}">${ikK(x.k)}<div><h3>${r?x.ini:x.perlu} ${SF_SATU[x.k]}</h3><p>${r ? "Dah masuk rekod" : y ? "Kau tanda dah hantar" : "Lagi "+x.lagi+" untuk bulan ni"}</p></div><button class="tik" type="button" aria-pressed="${y}" aria-label="Dah hantar ${SF_SATU[x.k]}"${r?" disabled":` onclick="sfTandaTukar('${x.k}')"`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></button></li>`; }).join("")}</ul></section>`
+    : `<section class="kotak tugas1"><h3>Tiada yang perlu dikejar hari ini</h3><p>Kau ikut rentak.</p></section>`;
+  if(S.length) h += `<p class="kecil">Seterusnya: ${S.map(x=>`1 ${SF_SATU[x.k]} paling lewat ${sfTarikh(x.seterus)}`).join(", ")}.</p>`;
+  return h+tunggu+(kemas ? `<p class="kecil">${kemas}</p>` : "");
+}
+
 /* ---- Saya ---- */
 function sfSaya(d){
   const m = d.markah, pace = sfPace(d.bulan), i = d.ranking.findIndex(x=>x.aku)+1;
@@ -1425,7 +1457,7 @@ function sfSaya(d){
   if(!m) return h+sfChips(d)+muat("Tiada KPI untuk "+blnPenuh(d.bulan)+".");
   h += `<section class="piala">${sfPingat(i)}<small>Markah ${blnNama(d.bulan)}</small><p class="bsr">${s1(m.jum)}</p><p>No. ${i} daripada ${d.ranking.length} staff</p><ul><li>KPI ${s1(m.mk)}</li><li>Bonus +${s1(m.mb)}</li></ul></section>`+sfChips(d);
   if(d.bulan>kiniKey()) h += `<div class="nota">Markah mula dikira 1 ${blnPenuh(d.bulan)}.</div>`;
-  h += sek("KPI saya", pace<1&&pace>0 ? "Garis = patut sampai mana hari ini. Hijau cukup, kuning ikut rentak, merah lambat" : "")+
+  h += sfHariIni(d)+sek("KPI saya", pace<1&&pace>0 ? "Garis = patut sampai mana hari ini. Hijau cukup, kuning ikut rentak, merah lambat" : "")+
     `<section class="kotak kpis"><div class="tiga n${m.kpi.length}">${m.kpi.map(x=>{ const p=x.n/x.t, c=sfSt(p,pace); return `<div>${cincin(p,c,pace||1)}<span class="l">${SF_KPI[x.k]}</span><p class="ang"><b>${fmtN(x.n)}</b> / ${x.t}</p><em class="pil ${c}">${p>=1?"Capai":sfBaki(d.bulan)+(x.t-x.n)}</em><small>${s1(x.m)} / ${x.p} markah</small></div>`; }).join("")}</div></section>`;
   if(m.cap) h += `<section class="kotak k5b jarak">${cincin(m.cap.m/m.cap.p,sfSt(m.cap.m/m.cap.p,pace),pace||1)}<div><h2>Capaian outlet</h2><p><b>${s1(m.cap.m)}</b> daripada ${m.cap.p} markah, ikut kerja semua team</p></div></section>`;
   h += sek("Bonus","Kerja lebih, tiada had")+`<section class="kotak fok">${m.bonus.length ? `<ul>${m.bonus.map(b=>sfBaris(b.k, b.n+" "+SF_SATU[b.k], b.milik ? "KPI "+esc(b.milik)+", kau yang buat" : "Lebih daripada sasaran "+m.kpi.find(x=>x.k===b.k).t, sfMk("+"+s1(b.m),1))).join("")}</ul>` : `<p class="tiadab">Belum ada. Bonus masuk bila kau lepas sasaran sendiri, atau buat KPI orang lain dalam team.</p>`}</section>`;
