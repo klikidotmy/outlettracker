@@ -179,10 +179,12 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .namas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.cara p{font-size:14px;color:var(--teks2);text-wrap:balance}.cara .cap{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.cara .cap span{padding:5px 11px;border-radius:9px;background:var(--lembut);color:var(--teks);font-weight:600;font-size:13.5px}
 @media (min-width:900px){.tiga.n4{grid-template-columns:repeat(4,1fr)}.tiga.n4>:nth-child(3){border-left:1px solid var(--garis)}.tiga.n4>:nth-child(n+3){border-top:0;margin-top:0;padding-top:0}}
 .akaun1{margin:0 0 18px}.akaun1 p{margin:10px 2px 0;font-size:14px;color:var(--teks2);text-wrap:balance}#pinAkaun:empty{display:none}
+#tukarBtn{position:relative;flex:none;margin-left:12px;height:34px;padding:0 14px;border-radius:17px;background:rgba(255,255,255,.16);color:var(--k-teks);font-size:14px;font-weight:600;white-space:nowrap}#tukarBtn::after{content:"";position:absolute;inset:-6px -4px}#tukarBtn[hidden]{display:none}
+.kepala .nama{flex:none}.status-line{min-width:0;padding-left:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
-<header class="kepala"><p class="nama">outlet<span aria-hidden="true">.</span></p><p class="status-line" id="st" role="status"></p><button id="pinBtn" type="button" onclick="openPin()" aria-label="Tukar PIN atau nama PIC" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.500a4 4 0 0 1 8 0v3"/></svg></button></header>
+<header class="kepala"><p class="nama">outlet<span aria-hidden="true">.</span></p><p class="status-line" id="st" role="status"></p><button id="tukarBtn" type="button" onclick="tukarSkrin()" hidden></button><button id="pinBtn" type="button" onclick="openPin()" aria-label="Tukar PIN atau nama PIC" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.500a4 4 0 0 1 8 0v3"/></svg></button></header>
 <main id="isi"></main>
 <nav class="bar" id="bar" aria-label="Skrin" hidden></nav>
 <div id="toast" role="status"></div>
@@ -359,7 +361,7 @@ const namaO = o => o===HQ ? "HQ" : NAMA[o];
 const ligaCur = () => cur && PLAN_KEY[cur] || null;
 
 function selectOutlet(o, t){
-  S.lastOutlet = o; save(); cur = o; outlet = OUTLETS[o] ? o : null; serverToday = null;
+  S.lastOutlet = o; if(o!==STAF) S.tracker = o; save(); cur = o; outlet = OUTLETS[o] ? o : null; serverToday = null;
   el("pinBtn").hidden = false; el("bar").hidden = false;
   go(t || tab);
   if(outlet) fetchServerStatus();
@@ -374,6 +376,7 @@ const TAB_IK = {rekod:["Rekod",'<circle cx="12" cy="12" r="8.5"/><path d="M12 8.
   markah:["Markah",'<path d="M4 20V11h5v9M9 20V5h6v15M15 20v-6h5v6M3 20h18"/>'], juara:["Juara",'<path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0zM7.500 6H4c0 3 1.500 4.800 4 5M16.500 6H20c0 3-1.500 4.800-4 5M12 14v3.500M8.500 20h7"/>'],
   outlet:["Outlet",'<path d="M4 9.500 5.500 4h13L20 9.500a2.700 2.700 0 0 1-5.300.6 2.700 2.700 0 0 1-5.400 0A2.700 2.700 0 0 1 4 9.500zM5.500 12.500V20h13v-7.500M10 20v-4.500h4V20"/>']};
 function drawBar(){
+  const k = skrinLain(); el("tukarBtn").hidden = !k; el("tukarBtn").textContent = k!==STAF ? "Tracker" : sf.peranan==="hq" ? "Staff" : "Markah saya";
   el("bar").style.gridTemplateColumns = cur===STAF ? `repeat(${tabKini().length},1fr)` : ""; el("bar").hidden = cur===STAF && !sf.token;
   el("bar").innerHTML = tabKini().map(t=>{ const [n,p]=TAB_IK[t==="rekod"&&cur===HQ ? "hq" : t]; return `<button type="button" onclick="go('${t}')"${t===tab?' aria-current="page"':""}>${S0(p)}<span>${n}</span>${cur===STAF?sfBil(t):""}</button>`; }).join("");
 }
@@ -1345,7 +1348,7 @@ function sfPas(paksa){
   const t = sf.token, lama = (sf.pas||{}).outlet;
   return pasJalan = sfApi({action:"pas", token:t}).then(j=>{
     if(sf.token!==t) return;
-    if(j.ok && j.pas){ sf.pas = j.pas; sfSave(); }
+    if(j.ok && j.pas){ sf.pas = j.pas; sfSave(); if(cur) drawBar(); }
     else if(j.code==="MASUK"){ sfKeluar(); toast("Akaun dah tamat. Sila masuk semula"); }
     if(!S.satu || (sf.pas||{}).outlet===lama || !cur || cur===STAF) return;
     if(pasUntuk(cur)) closeModal("pinModal"); draw(); if(!PIN_OK(cur)) openPin();
@@ -1367,6 +1370,14 @@ async function apiSah(body){
   const a = S.auth[o]; if(a){ delete body.pas; body.pin = a.pin; body.pic = a.pic; return api(body); }
   return {ok:false, code:"PAS", error: pasUntuk(o) ? "Server lambat jawab. Tekan sekali lagi." : "Akaun kau tak boleh hantar untuk outlet ni. Masuk semula."};
 }
+// Butang atas: dari Staff terus ke tracker (outlet terakhir, kalau tak outlet akaun), dari tracker terus ke markah sendiri.
+function skrinLain(){
+  if(!S.satu || !sf.token) return null;
+  if(cur!==STAF) return STAF;
+  return [S.tracker, (sf.pas||{}).outlet].find(o => o && PILIH[o] && o!==STAF && akses(o)) || null;
+}
+function tukarSkrin(){ const k = skrinLain(); if(k) selectOutlet(k, tabMula(k)); }
+const tabMula = k => k===STAF ? "saya" : "rekod";
 function pinPautan(h){ el("pinAkaun").innerHTML = h; }
 function sfAkaun(){
   const p = sf.pas; sfModal(esc(sf.nama), p.outlet===HQ ? "Kau masuk sebagai HQ. Semua outlet terbuka, dan nama kau masuk sebagai PIC dalam report." : `Kau masuk sebagai staff ${esc(PILIH[p.outlet]||p.outlet)}. Nama kau masuk sebagai PIC dalam report.`,
