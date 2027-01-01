@@ -356,7 +356,7 @@ const STAF = "STAF"; // markah KPI individu, lihat staf.js
 const TABS = ["rekod","markah","juara","outlet"], el = id => document.getElementById(id);
 const PIN_OK = o => o===STAF ? !!sf.token : !SCRIPT_URL || !!akses(o);
 const ADA_PIN = () => !SCRIPT_URL || !!S.hq || !!(S.satu && sf.pas) || Object.keys(S.auth).length>0; // Markah & Juara: PIN mana-mana outlet
-const PILIH = {AOR:"Alor Setar", SP:"Sungai Petani", PDG:"Pendang", KLL:"Kulim / Kelang Lama", CS:"Customer Service", HQ:"HQ · Admin"};
+const PILIH = {AOR:"Alor Setar", SP:"Sungai Petani", PDG:"Pendang", KLL:"Kelang Lama", CS:"Customer Service", HQ:"HQ · Admin"};
 if(STAF_URL) PILIH.STAF = "KPI · Markah saya";
 const tabKini = () => cur===STAF ? sfTabs() : TABS;
 const namaO = o => o===HQ ? "HQ" : NAMA[o];
@@ -951,7 +951,7 @@ function contentMonth(o, key){
 /* ================= MARKAH & JUARA (data) ================= */
 // Sumber tunggal: tab bulan REPORT CONTENT DATA, blok "SISTEM PEMARKAHAN BULANAN". App tak kira semula markah,
 // kecuali bila tab bulan semasa belum dibuka (awal bulan): kiraan sementara dari CONTENT SUBMIT, formula sama.
-const LIGA = ["AOR","SP","PDG","KUL"], NAMA = {AOR:"Alor Setar", SP:"Sg. Petani", PDG:"Pendang", KUL:"Kulim", CS:"Customer Service", KLL:"Kulim"};
+const LIGA = ["AOR","SP","PDG","KUL"], NAMA = {AOR:"Alor Setar", SP:"Sg. Petani", PDG:"Pendang", KUL:"Kelang Lama", CS:"Customer Service", KLL:"Kelang Lama"};
 const KPI = ["customer","ba","phone","repair","review"], MIN0 = {customer:52, ba:26, phone:4, repair:2, review:30};
 const KPI_LBL = {customer:/^gambar customer/i, ba:/^gambar before/i, phone:/^raw video phone/i, repair:/^raw video repair/i, review:/^google\s*review/i};
 const TADA = {PDG:["ba","repair"]}; // Pendang tiada servis repair
@@ -1080,8 +1080,9 @@ function trek(r, mini){
     h+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${mini?7:22}" stroke-linecap="round"${mini?"":` stroke-opacity="${x.layak?1:.92}"`}/>`;
     if(mini){h+=`<circle cx="${f(ex)}" cy="${f(ey)}" r="9" fill="${c}"/>`;return;}
     const tx=(x.nm||NAMA[x.o])+" "+x.s.toFixed(1);
-    atas += xe>=200 ? `<text x="${Math.max(bx-4,ax+2)}" y="${ey+4.3}" fill="#3A1107">${tx}</text>` : xe>=182 ? `<text x="${ex-19}" y="${ey+4.3}" text-anchor="end" fill="#3A1107">${tx}</text>`
-      : `<text x="${ex+20}" y="${ey+4.3}" fill="#fff" style="paint-order:stroke;stroke:#8F3416;stroke-width:6px">${tx}</text>`;
+    const lb=tx.length*6.5, mula=Math.max(bx-4,ax+2), muat=ex-19-lb; // lebar anggaran; nama yang tak muat dalam jalur diletak di kanan bulatan
+    atas += muat>=mula-10 ? `<text x="${f(Math.min(mula,muat))}" y="${ey+4.3}" fill="#3A1107">${tx}</text>`
+      : `<text x="${f(ex+18)}" y="${ey+4.3}" fill="#fff" style="paint-order:stroke;stroke:#8F3416;stroke-width:6px">${tx}</text>`;
     atas+=`<circle cx="${f(ex)}" cy="${f(ey)}" r="14" fill="#3A1107" stroke="${c}" stroke-width="2.5"/><text x="${f(ex)}" y="${(ey+4).toFixed(1)}" text-anchor="middle" fill="${c}" style="font-size:12px">${x.t}</text>`;
   });
   if(!mini)h+=`<path d="M${fx} ${y0-lr/2}V${y0+3.5*lr}" stroke="#3A1107" stroke-width="6" style="stroke-linecap:butt"/><path d="M${fx} ${y0-lr/2}V${y0+3.5*lr}" stroke="#fff" stroke-width="6" stroke-dasharray="5 5" style="stroke-linecap:butt"/>`;
@@ -1293,7 +1294,7 @@ function lukisSemua(kp, key, live){
 /* ================= STAFF ================= */
 // Markah KPI individu. Backend sendiri (sheet private), data ditapis di server ikut siapa yang masuk.
 // STAF_URL kosong = pilihan Staff langsung tak keluar dalam app.
-const SF_KEY = "kliki_tracker_staf_v1", SF_NAMA = {KUL:"Kulim", AOR:"Alor Setar", SP:"Sungai Petani", PDG:"Pendang", HQ:"HQ"};
+const SF_KEY = "kliki_tracker_staf_v1", SF_NAMA = {KUL:"Kelang Lama", AOR:"Alor Setar", SP:"Sungai Petani", PDG:"Pendang", HQ:"HQ"};
 let sf = {}; try{ sf = JSON.parse(localStorage.getItem(SF_KEY)) || {}; }catch(e){} // {token, nama, peranan, data:{bulan:{at,d}}} atau {mohon:{token,kod,nama,outlet}} semasa tunggu kelulusan
 const sfSave = () => { try{ localStorage.setItem(SF_KEY, JSON.stringify(sf)); }catch(e){} };
 let sfBulan = null, sfOutlet = null;

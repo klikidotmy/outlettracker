@@ -1,5 +1,5 @@
 // App shell offline. Data (Apps Script) sentiasa terus ke network.
-const CACHE = 'kliki-tracker-v26';
+const CACHE = 'kliki-tracker-v27';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'fon/inter.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
